@@ -2,6 +2,12 @@
 {% block title %}Edit {{ block.label }} | Tecuns Admin{% endblock %}
 {% block page_title %}Edit: {{ block.label }}{% endblock %}
 
+{% block extra_head %}
+{% if block.section_key == 'hero' %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/hero-bg.css') }}">
+{% endif %}
+{% endblock %}
+
 {% block admin_content %}
 <div class="card-panel" style="max-width:780px;">
   <form method="POST" action="{{ url_for('admin.editar_contenido', section_key=block.section_key) }}" enctype="multipart/form-data">
@@ -85,11 +91,47 @@
 </div>
 
 {% if block.section_key == 'hero' %}
+<div class="card-panel" id="hero-animations" style="max-width:780px; margin-top:8px;">
+  <h3 style="margin-top:0;">Background animations</h3>
+  <p class="text-steel" style="margin-bottom:18px;">
+    The checked animations play one after another behind the hero text (16 seconds each, in this order).
+    Uncheck all of them to show the photo gallery below instead.
+  </p>
+  <form method="POST" action="{{ url_for('admin.hero_animations') }}" id="heroAnimationsForm">
+    <div class="hero-anim-admin">
+      {% for scene in hero_scene_choices %}
+      <label class="hero-anim-admin__item">
+        <span class="hero-anim-admin__preview hb-preview hb-scene--{{ scene.key }}" aria-hidden="true">
+          {% include 'partials/hero_bg/' ~ scene.key ~ '.html' %}
+        </span>
+        <span class="hero-anim-admin__body">
+          <span class="hero-anim-admin__title">
+            <input type="checkbox" name="scenes" value="{{ scene.key }}" {% if scene.key in hero_scene_enabled %}checked{% endif %}>
+            {{ loop.index }}. {{ scene.label }}
+          </span>
+          <span class="hint">{{ scene.description }}</span>
+        </span>
+      </label>
+      {% endfor %}
+    </div>
+    <label class="hero-anim-admin__extra">
+      <input type="checkbox" name="hammers" value="1" {% if hero_hammers %}checked{% endif %}>
+      <span>
+        <strong>Falling hammers</strong>
+        <span class="hint">Small golden hammers drifting across the whole hero. Works with or without the animations above.</span>
+      </span>
+    </label>
+    <p class="hint" id="heroAnimationsStatus" style="margin:14px 0;"></p>
+    <button type="submit" class="btn btn-rust">Save animations</button>
+  </form>
+</div>
+
 <div class="card-panel" style="max-width:780px; margin-top:8px;">
   <h3 style="margin-top:0;">Hero gallery (3 animated cards)</h3>
   <p class="text-steel" style="margin-bottom:18px;">
     Upload up to {{ max_hero_slides }} images. The <strong>first 3 active</strong> ones power the card animation on the homepage.
     Currently: <strong>{{ hero_slides|length }}</strong> / {{ max_hero_slides }}.
+    {% if hero_scene_enabled %}<br><strong>Hidden on the homepage while background animations are on.</strong>{% endif %}
   </p>
 
   {% if hero_slides %}
@@ -436,5 +478,28 @@
   <p class="hint" style="margin-top:16px;">Limit reached ({{ max_trust_cards }}). Delete one to add another.</p>
   {% endif %}
 </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+{% if block.section_key == 'hero' %}
+<script>
+(function () {
+  var form = document.getElementById('heroAnimationsForm');
+  if (!form) return;
+  form.querySelectorAll('.hb-preview svg').forEach(function (svg) {
+    if (svg.pauseAnimations) svg.pauseAnimations();
+  });
+  var status = document.getElementById('heroAnimationsStatus');
+  function update() {
+    var n = form.querySelectorAll('input[name="scenes"]:checked').length;
+    status.textContent = n
+      ? n + ' animation(s) selected. They rotate in the order shown.'
+      : 'No animation selected: the homepage will show the photo gallery cards.';
+  }
+  form.addEventListener('change', update);
+  update();
+})();
+</script>
 {% endif %}
 {% endblock %}

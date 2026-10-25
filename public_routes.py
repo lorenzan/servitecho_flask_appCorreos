@@ -1,12 +1,15 @@
 from types import SimpleNamespace
 
-from flask import Blueprint, current_app, g, render_template, request, redirect, url_for, flash, Response
+from flask import Blueprint, current_app, g, render_template, request, redirect, url_for, flash, Response, make_response
 from sqlalchemy import desc
+from sqlalchemy.exc import SQLAlchemyError
 
 from extensions import db
 from models import ContentBlock, Service, Review, Quote, QuoteImage, HeroSlide, AboutSlide, QuoteGlassCard, ReviewStackCard, TrustCard
 from utils import save_upload
 from coverage_data import get_coverage_counties, county_silhouettes
+from hero_scenes import get_hero_scenes, hammers_enabled
+from ads_tracking import mark_quote_conversion, pop_quote_conversion
 from utils_email import notify_new_review, notify_new_quote
 from utils_spam import verify_recaptcha, is_spam
 import translations
@@ -100,6 +103,8 @@ def index():
         trust_cards=trust_cards,
         coverage_counties=get_coverage_counties(),
         county_shapes=county_silhouettes(),
+        hero_scenes=get_hero_scenes(),
+        hero_hammers=hammers_enabled(),
     )
 
 
@@ -241,6 +246,15 @@ def resenas():
     )
 
 
+def _parse_coordinate(value, limit):
+    """Map pin coordinate from a hidden field; invalid or tampered values are dropped."""
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return number if -limit <= number <= limit else None
+
+
 @public_bp.route("/cotizacion", methods=["GET", "POST"])
 def cotizacion():
     services = Service.query.filter_by(active=True).order_by(Service.order).all()
@@ -269,28 +283,36 @@ def cotizacion():
             for e in errors:
                 flash(e, "danger")
         else:
-            quote = Quote(
-                name=name,
-                phone=phone,
-                email=email,
-                location=location,
-                latitude=float(latitude) if latitude else None,
-                longitude=float(longitude) if longitude else None,
-                service_type=service_type,
-                description=description,
-            )
-            db.session.add(quote)
-            db.session.flush()  # get quote.id before commit
+            try:
+                quote = Quote(
+                    name=name,
+                    phone=phone,
+                    email=email,
+                    location=location,
+                    latitude=_parse_coordinate(latitude, 90),
+                    longitude=_parse_coordinate(longitude, 180),
+                    service_type=service_type,
+                    description=description,
+                )
+                db.session.add(quote)
+                db.session.flush()  # get quote.id before commit
 
-            files = request.files.getlist("images")
-            for f in files[:6]:  # cap at 6 images
-                rel_path = save_upload(f, "quotes")
-                if rel_path:
-                    db.session.add(QuoteImage(quote_id=quote.id, image_path=rel_path))
+                files = request.files.getlist("images")
+                for f in files[:6]:  # cap at 6 images
+                    rel_path = save_upload(f, "quotes")
+                    if rel_path:
+                        db.session.add(QuoteImage(quote_id=quote.id, image_path=rel_path))
 
-            db.session.commit()
-            notify_new_quote(quote)
-            return redirect(url_for("public.cotizacion_gracias"))
+                db.session.commit()
+            except SQLAlchemyError:
+                db.session.rollback()
+                current_app.logger.exception("Could not save quote request")
+                flash("We couldn't save your request. Please try again in a few minutes or call us.", "danger")
+            else:
+                # A conversion is a quote stored in the database; email delivery is not part of it
+                mark_quote_conversion(quote)
+                notify_new_quote(quote)
+                return redirect(url_for("public.cotizacion_gracias"))
 
     if getattr(g, "lang", "es") == "en":
         services = [translations.localize_service(s) for s in services]
@@ -313,7 +335,12 @@ def cotizacion():
 
 @public_bp.route("/cotizacion/gracias")
 def cotizacion_gracias():
-    return render_template("cotizacion_gracias.html")
+    resp = make_response(
+        render_template("cotizacion_gracias.html", quote_conversion_id=pop_quote_conversion())
+    )
+    # Back/forward and reloads must hit the server so the one-shot conversion isn't replayed
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
 
 
 @public_bp.route("/cobertura")

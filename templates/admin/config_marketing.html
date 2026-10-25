@@ -12,7 +12,19 @@
     optional) is in Google Analytics 4 → Admin → Data streams.
   </div>
 
+  <p class="hint">
+    Currently live on the site:
+    {% if tag %}
+      Google Ads <strong>{{ 'on' if tag.ads_id else 'off' }}</strong> ·
+      GA4 <strong>{{ 'on' if tag.ga4_id else 'off' }}</strong> ·
+      Quote conversions <strong>{{ 'on' if tag.conversion_send_to else 'off' }}</strong>
+    {% else %}
+      <strong>nothing</strong> (tracking disabled or no valid ID).
+    {% endif %}
+  </p>
+
   <form method="POST" action="{{ url_for('admin.config_marketing') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="form-row">
       <label style="display:flex; align-items:center; gap:8px; text-transform:none; font-family:var(--font-body);">
         <input type="checkbox" name="enabled" style="width:auto;" {% if settings.enabled %}checked{% endif %}>
@@ -23,19 +35,20 @@
 
     <div class="form-row">
       <label for="google_ads_id">Google Ads ID</label>
-      <input type="text" id="google_ads_id" name="google_ads_id" value="{{ settings.google_ads_id or '' }}" placeholder="AW-1234567890">
+      <input type="text" id="google_ads_id" name="google_ads_id" value="{{ settings.google_ads_id or '' }}" placeholder="AW-1234567890" autocomplete="off" spellcheck="false">
+      <p class="hint mb-0">Format <code>AW-</code> followed by digits. You can also paste the full <code>AW-…/label</code> value from Google Ads.</p>
     </div>
 
     <div class="form-row">
       <label for="conversion_label">Conversion label</label>
-      <input type="text" id="conversion_label" name="conversion_label" value="{{ settings.conversion_label or '' }}" placeholder="ABCDEFGHIJKLM_AB">
-      <p class="hint mb-0">Used to record a conversion when a customer completes the quote form.</p>
+      <input type="text" id="conversion_label" name="conversion_label" value="{{ settings.conversion_label or '' }}" placeholder="ABCDEFGHIJKLM_AB" autocomplete="off" spellcheck="false">
+      <p class="hint mb-0">Used to record one conversion each time a quote request is saved (not on every visit to the thank-you page).</p>
     </div>
 
     <div class="form-row">
       <label for="ga4_measurement_id">GA4 ID (optional)</label>
-      <input type="text" id="ga4_measurement_id" name="ga4_measurement_id" value="{{ settings.ga4_measurement_id or '' }}" placeholder="G-XXXXXXXXXX">
-      <p class="hint mb-0">If filled in, Google Analytics 4 loads together with Google Ads (without duplicating the script).</p>
+      <input type="text" id="ga4_measurement_id" name="ga4_measurement_id" value="{{ settings.ga4_measurement_id or '' }}" placeholder="G-XXXXXXXXXX" autocomplete="off" spellcheck="false">
+      <p class="hint mb-0">Works with or without Google Ads. When both are set they share a single Google tag script.</p>
     </div>
 
     <button type="submit" class="btn btn-rust">Save settings</button>

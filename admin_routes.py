@@ -12,6 +12,8 @@ from extensions import db
 from models import Admin, Review, Quote, ContentBlock, Service, ServiceGalleryImage, EmailSettings, EmailTemplate, AdsSettings, HeroSlide, AboutSlide, QuoteGlassCard, ReviewStackCard, TrustCard, CoverageCity
 from utils import save_upload, ensure_external_url, rotate_saved_image
 from coverage_data import COVERAGE_COUNTIES, COUNTIES_BY_KEY, get_coverage_counties
+import hero_scenes
+import ads_tracking
 from utils_email import send_quote_response, send_test_email, TEMPLATE_PLACEHOLDERS
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
@@ -322,7 +324,11 @@ MAX_TRUST_CARDS = 6
 @admin_bp.route("/contenido")
 @login_required
 def contenido():
-    blocks = ContentBlock.query.order_by(ContentBlock.label).all()
+    blocks = (
+        ContentBlock.query.filter(ContentBlock.section_key != hero_scenes.SETTINGS_KEY)
+        .order_by(ContentBlock.label)
+        .all()
+    )
     hero_slides_count = HeroSlide.query.count()
     about_slides_count = AboutSlide.query.count()
     quote_glass_count = QuoteGlassCard.query.count()
@@ -342,6 +348,8 @@ def contenido():
 @admin_bp.route("/contenido/<section_key>", methods=["GET", "POST"])
 @login_required
 def editar_contenido(section_key):
+    if section_key == hero_scenes.SETTINGS_KEY:
+        return redirect(url_for("admin.editar_contenido", section_key="hero", _anchor="hero-animations"))
     block = ContentBlock.query.filter_by(section_key=section_key).first_or_404()
     hero_slides = []
     about_slides = []
@@ -403,7 +411,23 @@ def editar_contenido(section_key):
         max_review_stack=MAX_REVIEW_STACK,
         max_trust_cards=MAX_TRUST_CARDS,
         trust_icon_choices=TrustCard.ICON_CHOICES,
+        hero_scene_choices=hero_scenes.HERO_SCENES if section_key == "hero" else [],
+        hero_scene_enabled=hero_scenes.enabled_scene_keys() if section_key == "hero" else [],
+        hero_hammers=hero_scenes.hammers_enabled() if section_key == "hero" else False,
     )
+
+
+@admin_bp.route("/contenido/hero/animaciones", methods=["POST"])
+@login_required
+def hero_animations():
+    hammers = request.form.get("hammers") == "1"
+    keys = hero_scenes.save_hero_background(request.form.getlist("scenes"), hammers)
+    hammers_msg = "Falling hammers on." if hammers else "Falling hammers off."
+    if keys:
+        flash(f"Hero background updated: {len(keys)} animation(s) will rotate on the homepage. {hammers_msg}", "success")
+    else:
+        flash(f"Hero animations turned off. The homepage shows the photo cards instead. {hammers_msg}", "success")
+    return redirect(url_for("admin.editar_contenido", section_key="hero", _anchor="hero-animations"))
 
 
 @admin_bp.route("/contenido/hero/slides", methods=["POST"])
@@ -1311,16 +1335,30 @@ def config_marketing():
         db.session.add(settings)
         db.session.commit()
 
+    values = {
+        "enabled": bool(settings.enabled),
+        "google_ads_id": settings.google_ads_id or "",
+        "conversion_label": settings.conversion_label or "",
+        "ga4_measurement_id": settings.ga4_measurement_id or "",
+    }
+
     if request.method == "POST":
-        settings.enabled = request.form.get("enabled") == "on"
-        settings.google_ads_id = request.form.get("google_ads_id", "").strip()
-        settings.conversion_label = request.form.get("conversion_label", "").strip()
-        settings.ga4_measurement_id = request.form.get("ga4_measurement_id", "").strip()
+        values, errors, warnings = ads_tracking.validate_ads_form(request.form)
+        if errors:
+            for message in errors:
+                flash(message, "danger")
+            flash("Settings were not saved. Fix the fields above and try again.", "warning")
+            return render_template("admin/config_marketing.html", settings=values, tag=ads_tracking.tag_config(settings)), 400
+
+        for field, value in values.items():
+            setattr(settings, field, value)
         db.session.commit()
         flash("Google Ads settings updated.", "success")
+        for message in warnings:
+            flash(message, "warning")
         return redirect(url_for("admin.config_marketing"))
 
-    return render_template("admin/config_marketing.html", settings=settings)
+    return render_template("admin/config_marketing.html", settings=values, tag=ads_tracking.tag_config(settings))
 
 
 # ---------- Coverage counties / cities ----------

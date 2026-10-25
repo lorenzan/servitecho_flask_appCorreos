@@ -16,9 +16,12 @@
 {% endblock %}
 
 {% block extra_scripts %}
-{% if ads_settings and ads_settings.enabled and ads_settings.google_ads_id and ads_settings.conversion_label %}
+{% if quote_conversion_id and ads_tag and ads_tag.conversion_send_to %}
 <script>
-  gtag('event', 'conversion', {'send_to': '{{ ads_settings.google_ads_id }}/{{ ads_settings.conversion_label }}'});
+  gtag('event', 'conversion', {
+    'send_to': {{ ads_tag.conversion_send_to|tojson }},
+    'transaction_id': {{ quote_conversion_id|tojson }}
+  });
 </script>
 {% endif %}
 {% endblock %}

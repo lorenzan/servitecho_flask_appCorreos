@@ -1,0 +1,134 @@
+/* =========================================================
+   Home hero: animated roofing scenes (admin-selectable)
+   --p drives every scene from 0 → 1 over one 16s build cycle.
+   .9 is the "finished roof" frame, used as the static fallback.
+   ========================================================= */
+@property --p{ syntax:"<number>"; inherits:true; initial-value:.9; }
+
+.hero--animated .container{ grid-template-columns:minmax(0, 640px); }
+
+.hb-stage{
+  position:absolute; top:0; right:0; bottom:0;
+  width:min(100%, 900px);
+  z-index:0; pointer-events:none;
+}
+.hb-scene{
+  position:absolute; inset:0;
+  opacity:0; visibility:hidden;
+  transition:opacity .9s ease, visibility 0s linear .9s;
+}
+.hb-scene svg{ display:block; width:100%; height:100%; }
+.hb-scene.is-active{ opacity:1; visibility:visible; transition:opacity .9s ease, visibility 0s; }
+/* Same declaration on both states so the leaving scene keeps its end frame while it fades */
+.hb-scene.is-active,
+.hb-scene.is-leaving{ animation:hb-build 16s linear 1 forwards; }
+/* Before hero-bg.js takes over (or without JS): first scene, finished, no motion */
+.hb-stage:not(.is-ready) .hb-scene:first-child{ opacity:1; visibility:visible; }
+
+/* !important: the scene rules below use the animation shorthand, which resets play-state */
+.hb-scene:not(.is-active) *,
+.hb-stage.is-paused .hb-scene,
+.hb-stage.is-paused .hb-scene *{ animation-play-state:paused !important; }
+
+.hb-stage.is-static .hb-scene{ --p:.9; transition:none; }
+.hb-stage.is-static .hb-scene,
+.hb-stage.is-static .hb-scene *{ animation:none !important; }
+
+.hero--animated::after{
+  content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+  background:
+    linear-gradient(90deg, #17120f 0%, #17120fe6 36%, #17120f66 62%, transparent 88%),
+    linear-gradient(0deg, #17120f88, transparent 28%);
+}
+
+@media (max-width:700px){
+  .hb-stage{ opacity:.75; }
+  .hero--animated::after{ background:linear-gradient(180deg, #17120fe0, #17120f99 55%, #17120fd0); }
+}
+
+@media (prefers-reduced-motion:reduce){
+  .hb-scene{ transition:none; }
+  .hb-scene,
+  .hb-scene *{ animation:none !important; }
+}
+
+/* Static previews in the admin picker */
+.hb-preview,
+.hb-preview *{ animation:none !important; }
+
+/* ---------- Shared build rules ---------- */
+.hb-scene--instalador .t,
+.hb-scene--tejas .t{
+  --k:clamp(0, (var(--p) - var(--s)) * 28, 1);
+  opacity:var(--k);
+  transform:translateY(calc((1 - var(--k)) * (1 - var(--k)) * -16px));
+}
+.hb-scene--tejas .cap,
+.hb-scene--lamina .cap,
+.hb-scene--membrana .cap{
+  transform-box:fill-box; transform-origin:0 50%;
+  transform:scaleX(clamp(0, (var(--p) - .74) * 16, 1));
+}
+.hb-scene--instalador .build,
+.hb-scene--tejas .build,
+.hb-scene--lamina .build,
+.hb-scene--canaleta .build,
+.hb-scene--membrana .build{ opacity:calc(1 - clamp(0, (var(--p) - .95) * 25, 1)); }
+
+/* ---------- 1. Instalador ---------- */
+.hb-scene--instalador .pop{ opacity:clamp(0, (var(--p) - .74) * 16, 1); }
+.hb-scene--instalador .wk{
+  --g:clamp(0, (var(--p) - 0.06) * 19.1176, 12);
+  transform:translate(calc(var(--g) * 19.71px), calc(var(--g) * -18.86px));
+}
+.hb-scene--instalador .up{ transform-origin:-0.1px -29.6px; animation:hb-lean 0.628s ease-in-out infinite; }
+.hb-scene--instalador .arm{ transform-origin:16.9px -49.6px; animation:hb-place 0.837s ease-in-out infinite; }
+
+/* ---------- 3. Lámina ---------- */
+.hb-scene--lamina .sh{
+  --k:clamp(0, (var(--p) - var(--s)) * 14, 1);
+  opacity:var(--k);
+  transform:translateY(calc((1 - var(--k)) * (1 - var(--k)) * -34px));
+}
+
+/* ---------- 4. Canaleta ---------- */
+.hb-scene--canaleta .dr{ stroke-dasharray:1; stroke-dashoffset:calc(1 - clamp(0, (var(--p) - .04) * 10, 1)); }
+.hb-scene--canaleta .rain{ opacity:clamp(0, (var(--p) - .22) * 8, 1); }
+.hb-scene--canaleta .drop,
+.hb-scene--canaleta .sl,
+.hb-scene--canaleta .pp{ opacity:0; }
+.hb-scene--canaleta .rain .drop{ animation:hb-fall var(--t) linear var(--w) infinite; }
+.hb-scene--canaleta .sl{ animation:hb-slide 3.2s cubic-bezier(.5, 0, .9, .6) var(--w) infinite; }
+.hb-scene--canaleta .pp{ animation:hb-pipe 3.3s linear var(--w) infinite; }
+
+/* ---------- 5. Membrana ---------- */
+.hb-scene--membrana .st{ --k:clamp(0, (var(--p) - var(--s)) * 9, 1); }
+.hb-scene--membrana .sr{ transform-box:fill-box; transform-origin:50% 100%; transform:scaleY(var(--k)); }
+.hb-scene--membrana .ro{
+  transform:translateY(calc(var(--k) * -94.4px));
+  opacity:calc(clamp(0, var(--k) * 30, 1) * (1 - clamp(0, (var(--k) - .96) * 25, 1)));
+}
+
+@keyframes hb-build{ from{ --p:0; } to{ --p:1; } }
+@keyframes hb-lean{ 0%, 100%{ transform:rotate(-2deg); } 50%{ transform:rotate(2.5deg); } }
+@keyframes hb-place{ 0%, 100%{ transform:rotate(-6deg); } 50%{ transform:rotate(6deg); } }
+@keyframes hb-fall{
+  0%{ transform:translateY(0); opacity:0; }
+  12%{ opacity:.9; }
+  80%{ opacity:.9; }
+  100%{ transform:translateY(var(--d)); opacity:0; }
+}
+@keyframes hb-slide{
+  0%{ transform:translate(0, 0); opacity:0; }
+  15%{ opacity:.9; }
+  85%{ opacity:.9; }
+  100%{ transform:translate(var(--dx), var(--dy)); opacity:0; }
+}
+@keyframes hb-pipe{
+  0%{ transform:translate(0, 0); opacity:0; }
+  10%{ opacity:.9; }
+  30%{ transform:translate(0, 12px); }
+  55%{ transform:translate(31px, 28px); }
+  90%{ opacity:.9; }
+  100%{ transform:translate(31px, 118px); opacity:0; }
+}

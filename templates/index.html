@@ -2,9 +2,15 @@
 {% block title %}Tecun's Roofing | {{ t('Roofs, Facades and Prefabricated Modules') }}{% endblock %}
 {% block brand_name %}Tecun's Roofing{% endblock %}
 
+{% block extra_head %}
+{% if hero_scenes %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/hero-bg.css') }}">
+{% endif %}
+{% endblock %}
+
 {% block content %}
 
-<section class="hero">
+<section class="hero{% if hero_scenes %} hero--animated{% endif %}">
   {# Decorative layers — do not affect editable admin modules #}
   <div class="hero-bg" aria-hidden="true">
     <div class="hero-bg__base"></div>
@@ -15,6 +21,7 @@
     <div class="hero-bg__beam"></div>
     <div class="hero-bg__mesh"></div>
     <div class="hero-bg__shimmer"></div>
+    {% if hero_hammers %}
     <div class="hero-bg__hammers">
       {% for i in range(1, 17) %}
       <span class="hammer hammer--{{ i }}" aria-hidden="true">
@@ -31,8 +38,17 @@
       </span>
       {% endfor %}
     </div>
+    {% endif %}
     <div class="hero-bg__vignette"></div>
   </div>
+
+  {% if hero_scenes %}
+  <div class="hb-stage" aria-hidden="true">
+    {% for scene in hero_scenes %}
+    <div class="hb-scene hb-scene--{{ scene.key }}">{% include scene.partial %}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
 
   <div class="container">
     <div class="hero-copy">
@@ -88,6 +104,7 @@
       </nav>
       {% endif %}
     </div>
+    {% if not hero_scenes %}
     <div class="hero-figure">
       {% set fallback_hero_cards = [
         {'src': 'https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?q=80&w=800&auto=format&fit=crop', 'caption': 'Standing Seam'},
@@ -123,6 +140,7 @@
         </div>
       </div>
     </div>
+    {% endif %}
   </div>
 </section>
 <div class="corrugated"></div>
@@ -485,6 +503,9 @@
 {% endblock %}
 
 {% block extra_scripts %}
+{% if hero_scenes %}
+<script src="{{ url_for('static', filename='js/hero-bg.js') }}" defer></script>
+{% endif %}
 {% if reviews and reviews|length > 1 %}
 <script src="{{ url_for('static', filename='js/reviews-carousel.js') }}"></script>
 {% endif %}

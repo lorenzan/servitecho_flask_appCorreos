@@ -9,17 +9,30 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   {% include '_csrf.html' %}
-  {% if ads_settings and ads_settings.enabled and ads_settings.google_ads_id %}
-  <script async src="https://www.googletagmanager.com/gtag/js?id={{ ads_settings.google_ads_id }}"></script>
+  {% if ads_tag %}
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
+    gtag('consent', 'default', {
+      'ad_storage': 'denied',
+      'ad_user_data': 'denied',
+      'ad_personalization': 'denied',
+      'analytics_storage': 'denied',
+      'region': {{ ads_consent_regions|tojson }}
+    });
+    if (navigator.globalPrivacyControl === true) {
+      gtag('consent', 'default', {
+        'ad_storage': 'denied',
+        'ad_user_data': 'denied',
+        'ad_personalization': 'denied'
+      });
+    }
     gtag('js', new Date());
-    gtag('config', '{{ ads_settings.google_ads_id }}');
-    {% if ads_settings.ga4_measurement_id %}
-    gtag('config', '{{ ads_settings.ga4_measurement_id }}');
-    {% endif %}
+    {% for tag_id in ads_tag.ids %}
+    gtag('config', {{ tag_id|tojson }});
+    {% endfor %}
   </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id={{ ads_tag.loader_id|urlencode }}"></script>
   {% endif %}
   {% block extra_head %}{% endblock %}
 </head>

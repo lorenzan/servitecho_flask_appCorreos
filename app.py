@@ -5,6 +5,7 @@ from flask_wtf.csrf import CSRFError
 from config import Config
 from extensions import db, login_manager, csrf
 from models import Admin
+import ads_tracking
 import translations
 
 
@@ -100,6 +101,8 @@ def create_app():
             "site_logo": site_logo,
             "site_socials": site_socials,
             "ads_settings": ads_settings,
+            "ads_tag": ads_tracking.tag_config(ads_settings),
+            "ads_consent_regions": ads_tracking.CONSENT_REQUIRED_REGIONS,
             "current_lang": getattr(g, "lang", "en"),
             "t": translations.t,
         }
