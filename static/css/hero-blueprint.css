@@ -1,0 +1,86 @@
+/* =========================================================
+   Home hero: architectural blueprint backdrop
+   Layer 1  .hero-bg__base / .hero-bg__mesh — deep black, warm glows, drafting grid
+   Layer 2  .hero-bp — secondary plans (partials/hero_blueprint.html)
+   Layer 3  .hb-stage — main animated house (hero-bg.css)
+   The left side stays dark so the hero copy keeps its contrast.
+   ========================================================= */
+.hero--blueprint{ background:#0b0a08; }
+
+.hero--blueprint .hero-bg__base{
+  background:
+    radial-gradient(ellipse 42% 52% at 96% 4%, rgba(231,170,53,.17) 0%, rgba(174,106,12,.07) 38%, transparent 70%),
+    radial-gradient(ellipse 38% 42% at 72% 60%, rgba(201,138,30,.07) 0%, transparent 70%),
+    radial-gradient(ellipse 55% 60% at 2% 98%, rgba(101,54,8,.26) 0%, transparent 65%),
+    radial-gradient(ellipse 60% 70% at 22% 42%, rgba(8,7,6,.9) 0%, transparent 75%),
+    linear-gradient(180deg, #0e0c0a 0%, #0b0a08 55%, #0d0a07 100%);
+}
+.hero--blueprint .hero-bg__aurora,
+.hero--blueprint .hero-bg__shimmer,
+.hero--blueprint .hero-bg__orb--3{ display:none; }
+.hero--blueprint .hero-bg__orb--1{ opacity:.65; }
+.hero--blueprint .hero-bg__beam{ opacity:.12; }
+
+.hero--blueprint .hero-bg__mesh{
+  opacity:1;
+  animation:none;
+  background-image:
+    linear-gradient(rgba(126,145,166,.085) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(126,145,166,.085) 1px, transparent 1px),
+    linear-gradient(rgba(126,145,166,.032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(126,145,166,.032) 1px, transparent 1px);
+  background-size:120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-position:right -1px top -1px;
+  -webkit-mask-image:linear-gradient(90deg, rgba(0,0,0,.3) 0%, rgba(0,0,0,.55) 38%, #000 68%);
+          mask-image:linear-gradient(90deg, rgba(0,0,0,.3) 0%, rgba(0,0,0,.55) 38%, #000 68%);
+}
+
+.hero--blueprint .hero-bg__vignette{
+  background:
+    radial-gradient(ellipse 85% 80% at 62% 45%, transparent 45%, rgba(11,10,8,.55) 100%),
+    linear-gradient(180deg, rgba(11,10,8,.4) 0%, transparent 16%, transparent 78%, rgba(11,10,8,.65) 100%);
+}
+
+.hero-bp{
+  position:absolute; inset:0;
+  -webkit-mask-image:linear-gradient(90deg, transparent 0%, rgba(0,0,0,.3) 26%, rgba(0,0,0,.9) 44%, #000 58%);
+          mask-image:linear-gradient(90deg, transparent 0%, rgba(0,0,0,.3) 26%, rgba(0,0,0,.9) 44%, #000 58%);
+}
+.hero-bp__svg{ display:block; width:100%; height:100%; }
+.hero-bp__svg *{ vector-effect:non-scaling-stroke; }
+.hero-bp__svg text{
+  font-family:ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  letter-spacing:.14em;
+}
+.hero-bp .bp-pulse{ animation:bpPulse 3.6s ease-in-out infinite; }
+@keyframes bpPulse{ 0%, 100%{ opacity:.35; } 50%{ opacity:1; } }
+
+/* Photo-card fallback (no animated stage): same dark reading side as .hero--animated::after */
+.hero--blueprint:not(.hero--animated)::after{
+  content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+  background:linear-gradient(90deg, #0b0a08 0%, rgba(11,10,8,.78) 34%, transparent 66%);
+}
+
+@media (max-width:1024px){
+  .hero-bp .bp-detail{ display:none; }
+  .hero-bp{ opacity:.85; }
+}
+@media (max-width:700px){
+  .hero-bp .bp-callout,
+  .hero-bp .bp-axes{ display:none; }
+  .hero-bp{
+    opacity:.55;
+    -webkit-mask-image:linear-gradient(180deg, transparent 0%, rgba(0,0,0,.4) 40%, #000 75%);
+            mask-image:linear-gradient(180deg, transparent 0%, rgba(0,0,0,.4) 40%, #000 75%);
+  }
+  .hero--blueprint .hero-bg__mesh{
+    -webkit-mask-image:none; mask-image:none;
+    background-size:96px 96px, 96px 96px, 24px 24px, 24px 24px;
+  }
+  .hero--blueprint:not(.hero--animated)::after{
+    background:linear-gradient(180deg, rgba(11,10,8,.9), rgba(11,10,8,.55) 55%, rgba(11,10,8,.85));
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  .hero-bp .bp-pulse{ animation:none; }
+}

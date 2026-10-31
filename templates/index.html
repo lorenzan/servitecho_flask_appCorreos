@@ -3,6 +3,7 @@
 {% block brand_name %}Tecun's Roofing{% endblock %}
 
 {% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/hero-blueprint.css') }}">
 {% if hero_scenes %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/hero-bg.css') }}">
 {% endif %}
@@ -10,7 +11,7 @@
 
 {% block content %}
 
-<section class="hero{% if hero_scenes %} hero--animated{% endif %}">
+<section class="hero hero--blueprint{% if hero_scenes %} hero--animated{% endif %}">
   {# Decorative layers — do not affect editable admin modules #}
   <div class="hero-bg" aria-hidden="true">
     <div class="hero-bg__base"></div>
@@ -20,6 +21,7 @@
     <div class="hero-bg__orb hero-bg__orb--3"></div>
     <div class="hero-bg__beam"></div>
     <div class="hero-bg__mesh"></div>
+    <div class="hero-bp">{% include "partials/hero_blueprint.html" %}</div>
     <div class="hero-bg__shimmer"></div>
     {% if hero_hammers %}
     <div class="hero-bg__hammers">
@@ -43,7 +45,7 @@
   </div>
 
   {% if hero_scenes %}
-  <div class="hb-stage" aria-hidden="true">
+  <div class="hb-stage" aria-hidden="true"{% if hero_palette_style %} style="{{ hero_palette_style }}"{% endif %}>
     {% for scene in hero_scenes %}
     <div class="hb-scene hb-scene--{{ scene.key }}">{% include scene.partial %}</div>
     {% endfor %}

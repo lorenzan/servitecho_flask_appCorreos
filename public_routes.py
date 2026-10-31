@@ -8,7 +8,7 @@ from extensions import db
 from models import ContentBlock, Service, Review, Quote, QuoteImage, HeroSlide, AboutSlide, QuoteGlassCard, ReviewStackCard, TrustCard
 from utils import save_upload
 from coverage_data import get_coverage_counties, county_silhouettes
-from hero_scenes import get_hero_scenes, hammers_enabled
+from hero_scenes import get_hero_scenes, hammers_enabled, animation_palette, palette_style
 from ads_tracking import mark_quote_conversion, pop_quote_conversion
 from utils_email import notify_new_review, notify_new_quote
 from utils_spam import verify_recaptcha, is_spam
@@ -105,6 +105,7 @@ def index():
         county_shapes=county_silhouettes(),
         hero_scenes=get_hero_scenes(),
         hero_hammers=hammers_enabled(),
+        hero_palette_style=palette_style(animation_palette()),
     )
 
 

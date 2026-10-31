@@ -1,5 +1,5 @@
 /* Home hero: rotates the animated roofing scenes rendered in .hb-stage.
-   One scene plays at a time; when its 16s hb-build cycle ends it crossfades
+   One scene plays at a time; when its 20s hb-build cycle ends it crossfades
    into the next one. Paused while the tab is hidden or the hero is off-screen. */
 (function () {
   'use strict';

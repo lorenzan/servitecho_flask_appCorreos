@@ -4,29 +4,15 @@ Run from the project root:  py -m unittest discover -s tests -v
 Uses a throwaway SQLite file; instance/tecuns.db is never touched.
 """
 
-import os
-import sys
-import tempfile
 import unittest
 from unittest import mock
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, ROOT)
+from app_setup import app, db
 
-_db_fd, _DB_PATH = tempfile.mkstemp(suffix=".db")
-os.close(_db_fd)
+from sqlalchemy.exc import OperationalError
 
-import config  # noqa: E402
-
-config.Config.SQLALCHEMY_DATABASE_URI = "sqlite:///" + _DB_PATH.replace("\\", "/")
-config.Config.WTF_CSRF_ENABLED = False
-
-from sqlalchemy.exc import OperationalError  # noqa: E402
-
-from app import app  # noqa: E402
-from extensions import db  # noqa: E402
-from models import Admin, AdsSettings, Quote  # noqa: E402
-import ads_tracking  # noqa: E402
+from models import Admin, AdsSettings, Quote
+import ads_tracking
 
 ADS_ID = "AW-123456789"
 LABEL = "AbC-dEf_123"
@@ -41,16 +27,6 @@ VALID_QUOTE = {
     "latitude": "33.83",
     "longitude": "-117.91",
 }
-
-
-def tearDownModule():
-    with app.app_context():
-        db.session.remove()
-        db.engine.dispose()
-    try:
-        os.remove(_DB_PATH)
-    except OSError:
-        pass
 
 
 class GoogleAdsTestCase(unittest.TestCase):

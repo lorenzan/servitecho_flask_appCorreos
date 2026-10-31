@@ -98,7 +98,7 @@
     Uncheck all of them to show the photo gallery below instead.
   </p>
   <form method="POST" action="{{ url_for('admin.hero_animations') }}" id="heroAnimationsForm">
-    <div class="hero-anim-admin">
+    <div class="hero-anim-admin" id="heroAnimGrid"{% if hero_palette_style %} style="{{ hero_palette_style }}"{% endif %}>
       {% for scene in hero_scene_choices %}
       <label class="hero-anim-admin__item">
         <span class="hero-anim-admin__preview hb-preview hb-scene--{{ scene.key }}" aria-hidden="true">
@@ -121,6 +121,16 @@
         <span class="hint">Small golden hammers drifting across the whole hero. Works with or without the animations above.</span>
       </span>
     </label>
+    <div class="hero-anim-admin__color">
+      <label for="heroAnimColor"><strong>Animation color</strong></label>
+      <div class="hero-anim-admin__swatches">
+        {% for preset in hero_color_presets %}
+        <button type="button" class="hero-anim-admin__swatch{% if preset.hex == hero_color %} is-selected{% endif %}" data-color="{{ preset.hex }}" style="--swatch:{{ preset.hex }}" title="{{ preset.label }}" aria-label="{{ preset.label }}"></button>
+        {% endfor %}
+        <input type="color" id="heroAnimColor" name="color" value="{{ hero_color }}" title="Custom color">
+      </div>
+      <span class="hint">Roofs, lines and highlights take this color; the previews above update as you pick. Gold is the original. Rain drops always stay blue.</span>
+    </div>
     <p class="hint" id="heroAnimationsStatus" style="margin:14px 0;"></p>
     <button type="submit" class="btn btn-rust">Save animations</button>
   </form>
@@ -499,6 +509,44 @@
   }
   form.addEventListener('change', update);
   update();
+
+  // Same derivation as hero_scenes.animation_palette()
+  var DEFAULT_COLOR = '#e7aa35';
+  var grid = document.getElementById('heroAnimGrid');
+  var picker = document.getElementById('heroAnimColor');
+  var swatches = form.querySelectorAll('.hero-anim-admin__swatch');
+  function mix(hex, other, amount) {
+    var out = '#';
+    for (var i = 1; i < 7; i += 2) {
+      var a = parseInt(hex.substr(i, 2), 16), b = parseInt(other.substr(i, 2), 16);
+      out += ('0' + Math.round(a + (b - a) * amount).toString(16)).slice(-2);
+    }
+    return out;
+  }
+  function applyColor(color) {
+    color = color.toLowerCase();
+    var vars = color === DEFAULT_COLOR ? {} : {
+      '--hb-accent': color,
+      '--hb-light': mix(color, '#ffffff', 0.45),
+      '--hb-line': mix(color, '#a0a0a0', 0.25),
+      '--hb-dark': mix(color, '#17120f', 0.78),
+      '--hb-shade': mix(color, '#000000', 0.2)
+    };
+    ['--hb-accent', '--hb-light', '--hb-line', '--hb-dark', '--hb-shade'].forEach(function (name) {
+      if (vars[name]) grid.style.setProperty(name, vars[name]);
+      else grid.style.removeProperty(name);
+    });
+    swatches.forEach(function (s) {
+      s.classList.toggle('is-selected', s.getAttribute('data-color') === color);
+    });
+  }
+  swatches.forEach(function (s) {
+    s.addEventListener('click', function () {
+      picker.value = s.getAttribute('data-color');
+      applyColor(picker.value);
+    });
+  });
+  picker.addEventListener('input', function () { applyColor(picker.value); });
 })();
 </script>
 {% endif %}

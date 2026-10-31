@@ -240,3 +240,9 @@ table.admin-table tr:hover td{ background:var(--offwhite); }
 .hero-anim-admin__extra:has(input:checked){ border-color:var(--rust); box-shadow:0 0 0 2px rgba(231,170,53,.35); }
 .hero-anim-admin__extra input{ width:18px; height:18px; margin:2px 0 0; accent-color:var(--rust); flex:none; }
 .hero-anim-admin__extra .hint{ display:block; margin:2px 0 0; }
+.hero-anim-admin__color{ margin-top:14px; padding:12px 14px; border:1px solid var(--line-dark); border-radius:12px; }
+.hero-anim-admin__color .hint{ display:block; margin:8px 0 0; }
+.hero-anim-admin__swatches{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:10px; }
+.hero-anim-admin__swatch{ width:32px; height:32px; padding:0; border-radius:50%; border:2px solid var(--white); background:var(--swatch); box-shadow:0 0 0 1px var(--line-dark); cursor:pointer; }
+.hero-anim-admin__swatch.is-selected{ box-shadow:0 0 0 3px var(--rust); }
+.hero-anim-admin__swatches input[type="color"]{ width:44px; height:34px; padding:2px; border:1px solid var(--line-dark); border-radius:8px; background:var(--white); cursor:pointer; }

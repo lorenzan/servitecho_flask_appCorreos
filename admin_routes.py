@@ -414,6 +414,9 @@ def editar_contenido(section_key):
         hero_scene_choices=hero_scenes.HERO_SCENES if section_key == "hero" else [],
         hero_scene_enabled=hero_scenes.enabled_scene_keys() if section_key == "hero" else [],
         hero_hammers=hero_scenes.hammers_enabled() if section_key == "hero" else False,
+        hero_color=hero_scenes.animation_color() if section_key == "hero" else "",
+        hero_color_presets=hero_scenes.COLOR_PRESETS,
+        hero_palette_style=hero_scenes.palette_style(hero_scenes.animation_palette()) if section_key == "hero" else "",
     )
 
 
@@ -421,7 +424,7 @@ def editar_contenido(section_key):
 @login_required
 def hero_animations():
     hammers = request.form.get("hammers") == "1"
-    keys = hero_scenes.save_hero_background(request.form.getlist("scenes"), hammers)
+    keys = hero_scenes.save_hero_background(request.form.getlist("scenes"), hammers, request.form.get("color"))
     hammers_msg = "Falling hammers on." if hammers else "Falling hammers off."
     if keys:
         flash(f"Hero background updated: {len(keys)} animation(s) will rotate on the homepage. {hammers_msg}", "success")
