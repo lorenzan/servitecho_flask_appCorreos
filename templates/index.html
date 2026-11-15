@@ -67,7 +67,7 @@
           <span class="eyebrow-shine__loader" aria-hidden="true"></span>
         </span>
       </div>
-      <h1>{{ blocks.hero.title if blocks.hero else t('Roofs, Facades and Prefabricated Modules in El Salvador') }}</h1>
+      <h1>{{ blocks.hero.title if blocks.hero else t("Tecun's Roofing — installation, repair and replacement built to last.") }}</h1>
       <p class="lead">{{ blocks.hero.body if blocks.hero else '' }}</p>
       <div class="hero-actions">
         {% set cta_label = (blocks.hero.extra if blocks.hero and blocks.hero.extra else t('Get your quote'))|replace('→', '')|replace('->', '')|trim %}

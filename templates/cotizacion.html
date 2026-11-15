@@ -138,7 +138,7 @@
           </div>
 
           <div id="map" class="quote-map"></div>
-          <p class="hint" id="mapCoordsHint">{{ t('You haven\'t marked a point yet — the map is centered on El Salvador. Click to place the pin.') }}</p>
+          <p class="hint" id="mapCoordsHint">{{ t('You haven\'t marked a point yet — the map is centered on Los Angeles. Click to place the pin.') }}</p>
           <input type="hidden" id="latitude" name="latitude">
           <input type="hidden" id="longitude" name="longitude">
         </div>
@@ -216,8 +216,8 @@
     });
   }
 
-  const defaultCenter = [13.6929, -89.2182]; // El Salvador
-  const map = L.map('map').setView(defaultCenter, 8);
+  const defaultCenter = [34.0522, -118.2437]; // Los Angeles
+  const map = L.map('map').setView(defaultCenter, 10);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
     attribution: '&copy; OpenStreetMap contributors'

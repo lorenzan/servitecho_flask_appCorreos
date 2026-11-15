@@ -49,6 +49,7 @@ _STATIC_STRINGS = [
     # Navigation
     "Home", "Reviews", "Quote", "Get your quote",
     "Request a quote", "Request a Quote", "Call Us Today",
+    "WhatsApp", "Chat on WhatsApp",
     "Experts in residential and commercial roofing",
     "View products", "View details",
     "View all / leave a review", "Leave a review", "Back to home",
@@ -57,9 +58,7 @@ _STATIC_STRINGS = [
     "Language", "Spanish", "English",
     # Home
     "Roofs, Facades and Prefabricated Modules",
-    "Roofs, Facades and Prefabricated Modules in El Salvador",
-    "Design, supply and installation of industrial roofs, metal facades "
-    "and prefabricated modules in El Salvador.",
+    "Tecun's Roofing — installation, repair and replacement built to last.",
     "Building trust in every project",
     "Products", "Systems for every type of project",
     "Manufacturing, supply and installation with warranty for residential, "
@@ -106,7 +105,7 @@ _STATIC_STRINGS = [
     "point — it will autocomplete.",
     "Mark location on map (optional)",
     "Use my current location", "Search address, neighborhood or city...",
-    "You haven't marked a point yet — the map is centered on El Salvador. "
+    "You haven't marked a point yet — the map is centered on Los Angeles. "
     "Click to place the pin.",
     "Describe what you need",
     "Type of roof or facade, approximate dimensions, current condition, deadlines, etc.",

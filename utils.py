@@ -48,6 +48,29 @@ def ensure_external_url(url):
     return "https://" + value
 
 
+def phone_digits(value):
+    """Keep only digits from a phone display string."""
+    return "".join(c for c in str(value or "") if c.isdigit())
+
+
+def whatsapp_url(phone=None, explicit_url=None, default_country="1"):
+    """Build a wa.me link from an optional full URL or a phone number.
+
+    Prefer ``explicit_url`` when set (admin Socials → WhatsApp). Otherwise
+    strip the phone to digits; 10-digit numbers get ``default_country``
+    prepended (US ``1`` by default).
+    """
+    explicit = (explicit_url or "").strip()
+    if explicit:
+        return ensure_external_url(explicit)
+    digits = phone_digits(phone)
+    if not digits:
+        return ""
+    if len(digits) == 10:
+        digits = f"{default_country}{digits}"
+    return f"https://wa.me/{digits}"
+
+
 def _optimize_image(file_storage, original_ext):
     """
     Optimize uploaded image using Pillow.

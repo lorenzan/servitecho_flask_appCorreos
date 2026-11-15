@@ -19,9 +19,10 @@ def create_app():
 
     translations.init_app(app)
 
-    from utils import ensure_external_url
+    from utils import ensure_external_url, whatsapp_url
 
     app.jinja_env.filters["external_url"] = ensure_external_url
+    app.jinja_env.filters["whatsapp_url"] = whatsapp_url
 
     @app.url_defaults
     def _bust_upload_cache(endpoint, values):
@@ -90,6 +91,9 @@ def create_app():
         site_logo = ContentBlock.query.filter_by(section_key="logo").first()
         site_socials = ContentBlock.query.filter_by(section_key="socials").first()
         ads_settings = AdsSettings.query.first()
+        wa_explicit = (site_socials.eyebrow if site_socials else "") or ""
+        wa_phone = (site_info.eyebrow if site_info else "") or ""
+        site_whatsapp_url = whatsapp_url(wa_phone, wa_explicit)
         if getattr(g, "lang", "en") == "es":
             nav_services = [translations.localize_service(s) for s in nav_services]
         # Hasta 2 servicios en la barra; el resto va a "More services"
@@ -100,6 +104,7 @@ def create_app():
             "site_info": site_info,
             "site_logo": site_logo,
             "site_socials": site_socials,
+            "site_whatsapp_url": site_whatsapp_url,
             "ads_settings": ads_settings,
             "ads_tag": ads_tracking.tag_config(ads_settings),
             "ads_consent_regions": ads_tracking.CONSENT_REQUIRED_REGIONS,
