@@ -1459,6 +1459,31 @@ def certificaciones():
             flash("License number updated.", "success")
             return redirect(url_for("admin.certificaciones"))
 
+        if action == "home_layout":
+            # Assign left / center / right for the home carousel
+            for c in Certification.query.all():
+                c.home_slot = None
+            used_ids = set()
+            for slot in Certification.HOME_SLOTS:
+                raw = request.form.get(f"home_{slot}", "").strip()
+                if not raw.isdigit():
+                    continue
+                cert_id = int(raw)
+                if cert_id in used_ids:
+                    flash(
+                        f"The same certification cannot fill more than one home slot ({slot}).",
+                        "warning",
+                    )
+                    return redirect(url_for("admin.certificaciones"))
+                cert = Certification.query.get(cert_id)
+                if not cert:
+                    continue
+                cert.home_slot = slot
+                used_ids.add(cert_id)
+            db.session.commit()
+            flash("Home carousel layout saved (left / center / right).", "success")
+            return redirect(url_for("admin.certificaciones"))
+
         if action == "add":
             title = request.form.get("title", "").strip()[:200]
             description = request.form.get("description", "").strip()[:400] or None
@@ -1497,10 +1522,12 @@ def certificaciones():
         return redirect(url_for("admin.certificaciones"))
 
     certs = Certification.query.order_by(Certification.sort_order, Certification.id).all()
+    home_slots = {c.home_slot_key: c.id for c in certs if c.home_slot_key}
     return render_template(
         "admin/certificaciones.html",
         certifications=certs,
         license_block=license_block,
+        home_slots=home_slots,
     )
 
 

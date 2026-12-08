@@ -19,6 +19,42 @@ import translations
 public_bp = Blueprint("public", __name__)
 
 
+def _home_carousel_certs(active_certs):
+    """Order home carousel as left → center → right when slots are set.
+
+    Returns (ordered_list, start_index) where start_index is the center card.
+    """
+    if not active_certs:
+        return [], 0
+
+    by_slot = {}
+    for c in active_certs:
+        slot = c.home_slot_key
+        if slot and slot not in by_slot:
+            by_slot[slot] = c
+
+    ordered = []
+    for slot in ("left", "center", "right"):
+        if slot in by_slot:
+            ordered.append(by_slot[slot])
+
+    if ordered:
+        used = {c.id for c in ordered}
+        for c in active_certs:
+            if c.id not in used:
+                ordered.append(c)
+        # Cap carousel at a reasonable size
+        ordered = ordered[:8]
+        start = next(
+            (i for i, c in enumerate(ordered) if c.home_slot_key == "center"),
+            0,
+        )
+        return ordered, start
+
+    # Fallback: sort_order, first item is center
+    return active_certs[:8], 0
+
+
 @public_bp.route("/lang/<lang>")
 def set_lang(lang):
     """Legacy route — site is English-only; ignore requested language."""
@@ -91,12 +127,12 @@ def index():
         .order_by(TrustCard.sort_order, TrustCard.id)
         .all()
     )
-    certifications = (
+    active_certs = (
         Certification.query.filter_by(active=True)
         .order_by(Certification.sort_order, Certification.id)
-        .limit(8)
         .all()
     )
+    certifications, certs_start_index = _home_carousel_certs(active_certs)
     license_block = ContentBlock.query.filter_by(section_key="license").first()
 
     if getattr(g, "lang", "en") == "es":
@@ -115,6 +151,7 @@ def index():
         about_gallery=about_gallery,
         trust_cards=trust_cards,
         certifications=certifications,
+        certs_start_index=certs_start_index,
         license_block=license_block,
         coverage_counties=get_coverage_counties(),
         county_shapes=county_silhouettes(),

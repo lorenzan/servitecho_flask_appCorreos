@@ -147,6 +147,12 @@ def create_app():
             db.session.commit()
         except Exception:
             pass
+        # Migración: posición en el carrusel del home (left/center/right)
+        try:
+            db.session.execute(db.text("ALTER TABLE certifications ADD COLUMN home_slot VARCHAR(20)"))
+            db.session.commit()
+        except Exception:
+            pass
         # Migración: Brevo / SMTP login separado + BCC
         try:
             db.session.execute(db.text("ALTER TABLE email_settings ADD COLUMN smtp_username VARCHAR(200)"))

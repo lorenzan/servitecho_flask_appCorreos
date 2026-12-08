@@ -29,6 +29,36 @@
   </form>
 </div>
 
+{% if certifications %}
+<div class="card-panel" style="margin-bottom:24px;">
+  <h2 style="margin:0 0 8px; font-size:1.05rem;">Home carousel layout</h2>
+  <p class="text-steel" style="margin:0 0 16px; font-size:.9rem;">
+    Choose which PDF sits on the <strong>left</strong>, <strong>center</strong>, and <strong>right</strong> when the home page loads.
+    Tip: put the horizontal (90°) document in <strong>Center</strong>.
+  </p>
+  <form method="POST" action="{{ url_for('admin.certificaciones') }}" class="admin-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="home_layout">
+    <div style="display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr));">
+      {% for slot, label in [('left', 'Left side'), ('center', 'Center (front)'), ('right', 'Right side')] %}
+      <label>
+        <span>{{ label }}</span>
+        <select name="home_{{ slot }}">
+          <option value="">— Not set —</option>
+          {% for c in certifications %}
+          <option value="{{ c.id }}" {{ 'selected' if home_slots.get(slot) == c.id else '' }}>
+            {{ c.title }}{% if c.is_landscape %} (horizontal){% endif %}
+          </option>
+          {% endfor %}
+        </select>
+      </label>
+      {% endfor %}
+    </div>
+    <button type="submit" class="btn btn-rust" style="margin-top:16px;">Save home layout</button>
+  </form>
+</div>
+{% endif %}
+
 <div class="card-panel" style="margin-bottom:24px;">
   <h2 style="margin:0 0 8px; font-size:1.05rem;">Upload certification (PDF)</h2>
   <p class="text-steel" style="margin:0 0 16px; font-size:.9rem;">
@@ -118,6 +148,9 @@
           {% endif %}
           {% if c.is_landscape %}
           <div style="margin-top:6px;"><span class="badge badge-cotizado">Landscape</span></div>
+          {% endif %}
+          {% if c.home_slot_key %}
+          <div style="margin-top:6px;"><span class="badge badge-cotizado">Home: {{ c.home_slot_key }}</span></div>
           {% endif %}
         </td>
         <td style="white-space:nowrap;">

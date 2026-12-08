@@ -6,8 +6,10 @@
     var nextBtn = root.querySelector("[data-certs-next]");
     if (!cards.length) return;
 
-    var index = 0;
+    var startAttr = parseInt(root.getAttribute("data-start-index") || "0", 10);
+    var index = isNaN(startAttr) ? 0 : startAttr;
     var total = cards.length;
+    if (index < 0 || index >= total) index = 0;
     var touchStartX = null;
 
     function normalize(i) {

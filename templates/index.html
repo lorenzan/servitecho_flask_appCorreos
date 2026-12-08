@@ -137,7 +137,7 @@
     </header>
 
     {% if certifications %}
-    <div class="certs-carousel" data-certs-carousel>
+    <div class="certs-carousel" data-certs-carousel data-start-index="{{ certs_start_index|default(0) }}">
       <div class="certs-carousel__viewport">
         <button type="button" class="certs-carousel__nav certs-carousel__nav--prev" data-certs-prev aria-label="{{ t('Previous certification') }}">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M15.4 7.4 10.8 12l4.6 4.6L14 18l-6-6 6-6z"/></svg>
@@ -155,7 +155,7 @@
             data-cert-src="{{ view_url }}"
             data-cert-title="{{ c.title }}"
             data-cert-rotation="{{ rot }}"
-            aria-hidden="{{ 'false' if loop.first else 'true' }}"
+            aria-hidden="{{ 'false' if loop.index0 == (certs_start_index|default(0)) else 'true' }}"
             role="button"
             tabindex="0"
           >
@@ -188,10 +188,10 @@
         {% for c in certifications %}
         <button
           type="button"
-          class="certs-carousel__dot {{ 'is-active' if loop.first else '' }}"
+          class="certs-carousel__dot {{ 'is-active' if loop.index0 == (certs_start_index|default(0)) else '' }}"
           data-goto="{{ loop.index0 }}"
           role="tab"
-          aria-selected="{{ 'true' if loop.first else 'false' }}"
+          aria-selected="{{ 'true' if loop.index0 == (certs_start_index|default(0)) else 'false' }}"
           aria-label="{{ c.title }}"
         ></button>
         {% endfor %}

@@ -256,12 +256,15 @@ class Certification(db.Model):
     __tablename__ = "certifications"
 
     ROTATIONS = (0, 90, 180, 270)
+    HOME_SLOTS = ("left", "center", "right")
 
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.String(200), nullable=False)
     description = db.Column(db.String(400))
     pdf_path = db.Column(db.String(300), nullable=False)
     rotation = db.Column(db.Integer, default=0)  # 0, 90, 180, 270 — preview container
+    # Home carousel placement: left | center | right | empty (auto / not fixed)
+    home_slot = db.Column(db.String(20))
     sort_order = db.Column(db.Integer, default=0)
     active = db.Column(db.Boolean, default=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
@@ -279,3 +282,8 @@ class Certification(db.Model):
     @property
     def is_landscape(self) -> bool:
         return self.rotation_deg in (90, 270)
+
+    @property
+    def home_slot_key(self) -> str:
+        slot = (self.home_slot or "").strip().lower()
+        return slot if slot in self.HOME_SLOTS else ""
