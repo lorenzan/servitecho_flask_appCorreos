@@ -69,8 +69,10 @@ class Config:
 
     UPLOAD_FOLDER_CONTENT = os.path.join(BASE_DIR, "static", "uploads", "content")
     UPLOAD_FOLDER_QUOTES = os.path.join(BASE_DIR, "static", "uploads", "quotes")
+    UPLOAD_FOLDER_CERTS = os.path.join(BASE_DIR, "static", "uploads", "certs")
     ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp", "gif"}
     ALLOWED_VIDEO_EXTENSIONS = {"mp4", "webm", "mov"}
+    ALLOWED_PDF_EXTENSIONS = {"pdf"}
     MAX_CONTENT_LENGTH = 64 * 1024 * 1024  # 64 MB (imágenes + videos de servicio)
 
     # =========================

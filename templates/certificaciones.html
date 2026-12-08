@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}{{ t('Certifications') }} | Tecun's Roofing{% endblock %}
+{% block meta_description %}{{ t('View our contractor license and official certifications for Tecuns Roofing in California.') }}{% endblock %}
+
+{% block content %}
+<section class="certs-page">
+  <div class="certs-page__hero">
+    <div class="container">
+      <div class="eyebrow">{{ t('Licensed & certified') }}</div>
+      <h1>{{ t('Certifications') }}</h1>
+      <p class="certs-page__lead">
+        {{ t('Official documents and credentials that back every Tecuns Roofing project.') }}
+      </p>
+      {% if license_number %}
+      <div class="certs-page__license">
+        <span class="certs-page__license-label">{{ (license_block.eyebrow if license_block and license_block.eyebrow else t('License number')) }}</span>
+        <strong class="certs-page__license-num">{{ license_number }}</strong>
+        {% if license_block and license_block.body %}
+        <span class="certs-page__license-note">{{ license_block.body }}</span>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="container certs-page__body">
+    {% if certifications %}
+    {# Mosaic: 2 vertical on top, 1 horizontal full-width below #}
+    {% set portraits = certifications|selectattr('is_landscape', 'equalto', false)|list %}
+    {% set landscapes = certifications|selectattr('is_landscape', 'equalto', true)|list %}
+
+    {% macro cert_tile(c) %}
+      {% set preview_url = url_for('static', filename=c.pdf_path) %}
+      {% set view_url = url_for('public.certificacion_ver', cert_id=c.id) %}
+      {% set rot = c.rotation_deg %}
+      <li class="certs-mosaic__item {{ 'certs-mosaic__item--landscape' if c.is_landscape else 'certs-mosaic__item--portrait' }}">
+        <button
+          type="button"
+          class="cert-card__open cert-card cert-card--preview {{ 'cert-card--landscape' if c.is_landscape else '' }}"
+          data-cert-open
+          data-cert-src="{{ view_url }}"
+          data-cert-title="{{ c.title }}"
+          data-cert-rotation="{{ rot }}"
+        >
+          <span class="cert-card__viewer cert-rot cert-rot--{{ rot }}" aria-hidden="true">
+            <span class="cert-rot__inner">
+              <iframe
+                src="{{ preview_url }}#toolbar=0&navpanes=0&view=FitH"
+                title=""
+                loading="lazy"
+                tabindex="-1"
+              ></iframe>
+            </span>
+          </span>
+          <span class="cert-card__body">
+            <span class="cert-card__title">{{ c.title }}</span>
+            {% if c.description %}
+            <span class="cert-card__desc">{{ c.description }}</span>
+            {% endif %}
+            <span class="cert-card__cta">
+              {{ t('View document') }}
+              <span aria-hidden="true">↗</span>
+            </span>
+          </span>
+        </button>
+      </li>
+    {% endmacro %}
+
+    <ul class="certs-mosaic">
+      {% for c in portraits %}
+        {{ cert_tile(c) }}
+      {% endfor %}
+      {% for c in landscapes %}
+        {{ cert_tile(c) }}
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="certs-page__empty">{{ t('Certifications will appear here once they are published.') }}</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

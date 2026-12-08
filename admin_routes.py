@@ -9,7 +9,7 @@ from sqlalchemy import desc, func, extract
 from urllib.parse import urlparse
 
 from extensions import db
-from models import Admin, Review, Quote, ContentBlock, Service, ServiceGalleryImage, EmailSettings, EmailTemplate, AdsSettings, HeroSlide, AboutSlide, QuoteGlassCard, ReviewStackCard, TrustCard, CoverageCity
+from models import Admin, Review, Quote, ContentBlock, Service, ServiceGalleryImage, EmailSettings, EmailTemplate, AdsSettings, HeroSlide, AboutSlide, QuoteGlassCard, ReviewStackCard, TrustCard, CoverageCity, Certification
 from utils import save_upload, ensure_external_url, rotate_saved_image
 from coverage_data import COVERAGE_COUNTIES, COUNTIES_BY_KEY, get_coverage_counties
 import hero_scenes
@@ -389,9 +389,25 @@ def editar_contenido(section_key):
         if block.section_key not in ("hero", "about", "cotizacion", "resenas", "site_info"):
             image = request.files.get("image")
             if image and image.filename:
-                rel_path = save_upload(image, "content")
+                # Logos: lossless PNG so transparency is kept
+                upload_media = "logo" if block.section_key == "logo" else "image"
+                rel_path = save_upload(image, "content", media=upload_media)
                 if rel_path:
                     block.image_path = rel_path
+                    if block.section_key == "logo":
+                        flash(
+                            "Logo replaced with transparency preserved. Hard-refresh the public site (Ctrl+F5).",
+                            "success",
+                        )
+                else:
+                    flash(
+                        "Could not save that image. Use PNG, JPG, JPEG, WEBP or GIF (max size allowed by the server).",
+                        "warning",
+                    )
+                    return redirect(url_for("admin.editar_contenido", section_key=section_key))
+            elif block.section_key == "logo":
+                flash("No new image selected — logo was left unchanged.", "warning")
+                return redirect(url_for("admin.editar_contenido", section_key=section_key))
 
         db.session.commit()
         flash(f'Block "{block.label}" updated.', "success")
@@ -1412,3 +1428,160 @@ def cobertura():
 
     counties = get_coverage_counties(include_inactive=True)
     return render_template("admin/cobertura.html", counties=counties)
+
+
+# ---------- Certifications (PDF) + license number ----------
+
+@admin_bp.route("/certificaciones", methods=["GET", "POST"])
+@login_required
+def certificaciones():
+    license_block = ContentBlock.query.filter_by(section_key="license").first()
+    if not license_block:
+        license_block = ContentBlock(
+            section_key="license",
+            label="License Number",
+            eyebrow="CA License",
+            title="",
+            body="Licensed & insured roofing contractor.",
+            extra="",
+        )
+        db.session.add(license_block)
+        db.session.commit()
+
+    if request.method == "POST":
+        action = request.form.get("action", "add")
+
+        if action == "license":
+            license_block.title = request.form.get("license_number", "").strip()[:120]
+            license_block.eyebrow = request.form.get("license_label", "").strip()[:80] or "CA License"
+            license_block.body = request.form.get("license_note", "").strip()[:400]
+            db.session.commit()
+            flash("License number updated.", "success")
+            return redirect(url_for("admin.certificaciones"))
+
+        if action == "add":
+            title = request.form.get("title", "").strip()[:200]
+            description = request.form.get("description", "").strip()[:400] or None
+            pdf = request.files.get("pdf")
+            if not title:
+                flash("Enter a title for the certification.", "warning")
+                return redirect(url_for("admin.certificaciones"))
+            rel_path = save_upload(pdf, "certs", media="pdf") if pdf else None
+            if not rel_path:
+                flash("Upload a valid PDF file.", "warning")
+                return redirect(url_for("admin.certificaciones"))
+            max_order = db.session.query(
+                db.func.coalesce(db.func.max(Certification.sort_order), -1)
+            ).scalar()
+            try:
+                rotation = int(request.form.get("rotation", "0") or 0)
+            except ValueError:
+                rotation = 0
+            if rotation not in Certification.ROTATIONS:
+                rotation = 0
+            db.session.add(
+                Certification(
+                    title=title,
+                    description=description,
+                    pdf_path=rel_path,
+                    rotation=rotation,
+                    sort_order=(max_order or 0) + 1,
+                    active=True,
+                )
+            )
+            db.session.commit()
+            flash("Certification uploaded.", "success")
+            return redirect(url_for("admin.certificaciones"))
+
+        flash("Unknown action.", "danger")
+        return redirect(url_for("admin.certificaciones"))
+
+    certs = Certification.query.order_by(Certification.sort_order, Certification.id).all()
+    return render_template(
+        "admin/certificaciones.html",
+        certifications=certs,
+        license_block=license_block,
+    )
+
+
+@admin_bp.route("/certificaciones/<int:cert_id>/editar", methods=["POST"])
+@login_required
+def certificacion_editar(cert_id):
+    cert = Certification.query.get_or_404(cert_id)
+    title = request.form.get("title", "").strip()[:200]
+    if not title:
+        flash("Title is required.", "warning")
+        return redirect(url_for("admin.certificaciones"))
+    cert.title = title
+    cert.description = request.form.get("description", "").strip()[:400] or None
+    try:
+        rotation = int(request.form.get("rotation", str(cert.rotation_deg)) or 0)
+    except ValueError:
+        rotation = cert.rotation_deg
+    if rotation not in Certification.ROTATIONS:
+        rotation = 0
+    cert.rotation = rotation
+    pdf = request.files.get("pdf")
+    if pdf and pdf.filename:
+        rel_path = save_upload(pdf, "certs", media="pdf")
+        if rel_path:
+            cert.pdf_path = rel_path
+        else:
+            flash("Could not replace PDF — keep the previous file.", "warning")
+    db.session.commit()
+    flash("Certification updated.", "success")
+    return redirect(url_for("admin.certificaciones"))
+
+
+@admin_bp.route("/certificaciones/<int:cert_id>/rotar", methods=["POST"])
+@login_required
+def certificacion_rotar(cert_id):
+    cert = Certification.query.get_or_404(cert_id)
+    current = cert.rotation_deg
+    idx = Certification.ROTATIONS.index(current) if current in Certification.ROTATIONS else 0
+    cert.rotation = Certification.ROTATIONS[(idx + 1) % len(Certification.ROTATIONS)]
+    db.session.commit()
+    flash(f"Preview rotated to {cert.rotation}°.", "success")
+    return redirect(url_for("admin.certificaciones"))
+
+
+@admin_bp.route("/certificaciones/<int:cert_id>/eliminar", methods=["POST"])
+@login_required
+def certificacion_eliminar(cert_id):
+    cert = Certification.query.get_or_404(cert_id)
+    db.session.delete(cert)
+    db.session.commit()
+    flash("Certification deleted.", "success")
+    return redirect(url_for("admin.certificaciones"))
+
+
+@admin_bp.route("/certificaciones/<int:cert_id>/toggle", methods=["POST"])
+@login_required
+def certificacion_toggle(cert_id):
+    cert = Certification.query.get_or_404(cert_id)
+    cert.active = not cert.active
+    db.session.commit()
+    flash("Certification " + ("visible" if cert.active else "hidden") + " on the site.", "success")
+    return redirect(url_for("admin.certificaciones"))
+
+
+@admin_bp.route("/certificaciones/<int:cert_id>/mover", methods=["POST"])
+@login_required
+def certificacion_mover(cert_id):
+    direction = request.form.get("direction", "up")
+    certs = Certification.query.order_by(Certification.sort_order, Certification.id).all()
+    idx = next((i for i, c in enumerate(certs) if c.id == cert_id), None)
+    if idx is None:
+        flash("Certification not found.", "danger")
+        return redirect(url_for("admin.certificaciones"))
+    swap_with = idx - 1 if direction == "up" else idx + 1
+    if 0 <= swap_with < len(certs):
+        certs[idx].sort_order, certs[swap_with].sort_order = (
+            certs[swap_with].sort_order,
+            certs[idx].sort_order,
+        )
+        if certs[idx].sort_order == certs[swap_with].sort_order:
+            certs[idx].sort_order = swap_with
+            certs[swap_with].sort_order = idx
+        db.session.commit()
+    return redirect(url_for("admin.certificaciones"))

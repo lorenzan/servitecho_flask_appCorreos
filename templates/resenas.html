@@ -97,52 +97,91 @@
   </section>
   {% endif %}
 
-  <section class="reviews-form-section" id="dejar-resena">
-    <div class="container reviews-form-wrap">
-      <div class="reviews-form-intro">
-        <div class="eyebrow">{{ t('Your opinion') }}</div>
-        <h2>{{ t('Leave your review') }}</h2>
-        <p>{{ t('Tell us how it went. Your review will be published after being reviewed by our team.') }}</p>
-      </div>
+  <section class="form-shell reviews-form-section" id="dejar-resena">
+    <div class="container form-shell__grid">
+      <aside class="form-shell__aside">
+        <div class="form-shell__brand">
+          <svg class="form-shell__mark" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-8.5z"/>
+            <path fill="none" stroke="currentColor" stroke-width="1.7" d="M9 21v-7h6v7"/>
+          </svg>
+          <span>Tecun's Roofing</span>
+        </div>
+        <h1>{{ t('Leave your review') }}</h1>
+        <p class="form-shell__lead">{{ t('Tell us how it went. Your review will be published after being reviewed by our team.') }}</p>
+        <ul class="form-shell__perks" aria-label="{{ t('Benefits') }}">
+          <li>
+            <span class="form-shell__perk-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 4 6v6c0 5 3.4 9.4 8 10.7C16.6 21.4 20 17 20 12V6l-8-4zm-1.2 13.3-3.5-3.5 1.4-1.4 2.1 2.1 5-5 1.4 1.4-6.4 6.4z"/></svg>
+            </span>
+            {{ t('Verified') }}
+          </li>
+          <li>
+            <span class="form-shell__perk-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 17.3 18.2 21l-1.6-7.1L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2l5.4 4.7L5.8 21z"/></svg>
+            </span>
+            {{ t('Average rating') }}
+          </li>
+          <li>
+            <span class="form-shell__perk-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4 0-8 2-8 4v2h16v-2c0-2-4-4-8-4z"/></svg>
+            </span>
+            {{ t('Personalized attention') }}
+          </li>
+        </ul>
+      </aside>
 
-      <div class="reviews-form-card">
-        <form method="POST" action="{{ url_for('public.resenas') }}" class="reviews-form">
-          <div class="reviews-form__grid">
+      <div class="form-shell__main">
+        <form method="POST" action="{{ url_for('public.resenas') }}" class="app-form reviews-form">
+          <div class="app-form__section">
+            <div class="app-form__section-head">
+              <span class="app-form__step">1</span>
+              <h2>{{ t('Your opinion') }}</h2>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-row">
+                <label for="name">{{ t('Name') }}*</label>
+                <div class="app-form__field">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4 0-8 2-8 4v2h16v-2c0-2-4-4-8-4z"/></svg>
+                  <input type="text" id="name" name="name" required autocomplete="name" placeholder="{{ t('Enter your full name') }}">
+                </div>
+              </div>
+              <div class="form-row">
+                <label for="email">{{ t('Email (optional)') }}</label>
+                <div class="app-form__field">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5L4 8V6l8 5 8-5z"/></svg>
+                  <input type="email" id="email" name="email" autocomplete="email" placeholder="{{ t('Enter your email') }}">
+                </div>
+              </div>
+            </div>
+
             <div class="form-row">
-              <label for="name">{{ t('Name') }}</label>
-              <input type="text" id="name" name="name" required autocomplete="name">
+              <label>{{ t('Rating') }}*</label>
+              <div class="rating-pills" role="radiogroup" aria-label="{{ t('Rating') }}">
+                {% for i in range(5, 0, -1) %}
+                <label class="rating-pill">
+                  <input type="radio" name="rating" value="{{ i }}" {% if i == 5 %}checked{% endif %}>
+                  <span>{{ i }}★</span>
+                </label>
+                {% endfor %}
+              </div>
             </div>
+
             <div class="form-row">
-              <label for="email">{{ t('Email (optional)') }}</label>
-              <input type="email" id="email" name="email" autocomplete="email">
+              <label for="comment">{{ t('Comment') }}*</label>
+              <div class="app-form__field app-form__field--area">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+                <textarea id="comment" name="comment" required rows="5" placeholder="{{ t('Tell us about your project and experience with Tecuns Roofing...') }}"></textarea>
+              </div>
             </div>
           </div>
 
-          <div class="form-row">
-            <label>{{ t('Rating') }}</label>
-            <div class="rating-pills" role="radiogroup" aria-label="{{ t('Rating') }}">
-              {% for i in range(5, 0, -1) %}
-              <label class="rating-pill">
-                <input type="radio" name="rating" value="{{ i }}" {% if i == 5 %}checked{% endif %}>
-                <span>{{ i }}★</span>
-              </label>
-              {% endfor %}
-            </div>
-          </div>
-
-          <div class="form-row">
-            <label for="comment">{{ t('Comment') }}</label>
-            <textarea id="comment" name="comment" required rows="5" placeholder="{{ t('Tell us about your project and experience with Tecuns Roofing...') }}"></textarea>
-          </div>
-
-          {# --- reCAPTCHA v2: widget visible (checkbox) --- #}
           {% if config.RECAPTCHA_SITE_KEY and config.RECAPTCHA_VERSION == "v2" %}
           <div class="form-row recaptcha-row">
             <div class="g-recaptcha" data-sitekey="{{ config.RECAPTCHA_SITE_KEY }}"></div>
           </div>
           {% endif %}
 
-          {# --- reCAPTCHA v3: token invisible via JS --- #}
           {% if config.RECAPTCHA_SITE_KEY and config.RECAPTCHA_VERSION == "v3" %}
           <input type="hidden" name="recaptcha_token" id="recaptcha_token">
           <script>
@@ -162,17 +201,18 @@
           </script>
           {% endif %}
 
-          {# --- Honeypot: campo oculto (CSS position:absolute;left:-9999px) --- #}
-          {# Los bots simples lo detectan y lo llenan; los humanos no lo ven #}
           <div class="form-row honeypot" aria-hidden="true" style="position:absolute;left:-9999px;height:0;overflow:hidden;">
             <label for="website">Website</label>
             <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
           </div>
 
-          <button type="submit" class="btn btn-rust">
-            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg>
-            <span>{{ t('Submit review') }}</span>
-          </button>
+          <div class="app-form__footer">
+            <p class="app-form__note">{{ t('Your review will be published after being reviewed by our team.') }}</p>
+            <button type="submit" class="app-form__submit">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+              <span>{{ t('Submit review') }}</span>
+            </button>
+          </div>
         </form>
       </div>
     </div>

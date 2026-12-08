@@ -29,6 +29,11 @@ def allowed_video(filename):
     return ext in current_app.config.get("ALLOWED_VIDEO_EXTENSIONS", set())
 
 
+def allowed_pdf(filename):
+    ext = _ext(filename)
+    return ext in current_app.config.get("ALLOWED_PDF_EXTENSIONS", {"pdf"})
+
+
 def ensure_external_url(url):
     """Make sure a social / external link opens off-site (avoid relative 404s).
 
@@ -71,12 +76,12 @@ def whatsapp_url(phone=None, explicit_url=None, default_country="1"):
     return f"https://wa.me/{digits}"
 
 
-def _optimize_image(file_storage, original_ext):
+def _optimize_image(file_storage, original_ext, preserve_alpha=False):
     """
     Optimize uploaded image using Pillow.
     - Resize if width > 1600px (maintain aspect ratio)
-    - Save as JPEG quality 82, or WebP if original was WebP/PNG with transparency
-    - Preserve transparency when present
+    - Save as JPEG quality 82, or PNG/lossless WebP when transparency is present
+    - preserve_alpha=True forces lossless PNG (logos)
     Returns (optimized_bytes, new_ext) or (None, None) on failure.
     """
     if not PIL_AVAILABLE:
@@ -93,23 +98,32 @@ def _optimize_image(file_storage, original_ext):
         # flag; the flag is lost on re-encode, so bake the rotation into the pixels.
         img = ImageOps.exif_transpose(img)
 
-        # Convert to RGB/RGBA as needed
         has_transparency = img.mode in ("RGBA", "LA") or (
             img.mode == "P" and "transparency" in img.info
         )
+        # Palette / LA must become RGBA or WebP/PNG drops the alpha channel
+        if has_transparency and img.mode != "RGBA":
+            img = img.convert("RGBA")
 
-        # Resize if too wide
-        max_width = 1600
+        # Resize if too wide (logos stay sharper with a lower cap still OK)
+        max_width = 1200 if preserve_alpha else 1600
         if img.width > max_width:
             ratio = max_width / img.width
             new_height = int(img.height * ratio)
             img = img.resize((max_width, new_height), Image.Resampling.LANCZOS)
 
-        # Determine output format
         orig_ext = (original_ext or "").lower()
-        if has_transparency or orig_ext in ("png", "webp"):
-            # Use WebP for transparency
+
+        # Logos / alpha: keep real transparency (lossy WebP softens/kills edges)
+        if preserve_alpha or has_transparency:
+            output_ext = "png"
+            if img.mode not in ("RGBA", "RGB"):
+                img = img.convert("RGBA" if has_transparency or preserve_alpha else "RGB")
+            save_kwargs = {"format": "PNG", "optimize": True}
+        elif orig_ext == "webp":
             output_ext = "webp"
+            if img.mode not in ("RGB", "RGBA"):
+                img = img.convert("RGB")
             save_kwargs = {
                 "format": "WEBP",
                 "quality": 82,
@@ -117,24 +131,11 @@ def _optimize_image(file_storage, original_ext):
                 "lossless": False,
             }
         else:
-            # Use JPEG for photos without transparency
+            # Photos without transparency → JPEG
             output_ext = "jpg"
-            # Convert to RGB if needed (e.g., from RGBA without actual transparency)
-            if img.mode in ("RGBA", "LA", "P"):
-                # Check if there's actual transparency
-                if has_transparency:
-                    output_ext = "webp"
-                    save_kwargs = {
-                        "format": "WEBP",
-                        "quality": 82,
-                        "method": 6,
-                        "lossless": False,
-                    }
-                else:
-                    img = img.convert("RGB")
-                    save_kwargs = {"format": "JPEG", "quality": 82, "optimize": True}
-            else:
-                save_kwargs = {"format": "JPEG", "quality": 82, "optimize": True}
+            if img.mode != "RGB":
+                img = img.convert("RGB")
+            save_kwargs = {"format": "JPEG", "quality": 82, "optimize": True}
 
         output = BytesIO()
         img.save(output, **save_kwargs)
@@ -192,8 +193,19 @@ def rotate_saved_image(rel_path, direction):
                 rotated = rotated.convert("RGB")
             rotated.save(out, format="JPEG", quality=90, optimize=True)
         elif ext == "webp":
-            rotated.save(out, format="WEBP", quality=90, method=6)
+            if rotated.mode in ("RGBA", "LA") or (
+                rotated.mode == "P" and "transparency" in getattr(rotated, "info", {})
+            ):
+                if rotated.mode != "RGBA":
+                    rotated = rotated.convert("RGBA")
+                rotated.save(out, format="WEBP", lossless=True, method=6)
+            else:
+                if rotated.mode not in ("RGB", "RGBA"):
+                    rotated = rotated.convert("RGB")
+                rotated.save(out, format="WEBP", quality=90, method=6)
         elif ext == "png":
+            if rotated.mode in ("LA", "P"):
+                rotated = rotated.convert("RGBA")
             rotated.save(out, format="PNG", optimize=True)
         else:
             rotated.save(out, format="GIF")
@@ -210,7 +222,7 @@ def rotate_saved_image(rel_path, direction):
 def save_upload(file_storage, subfolder, media="image"):
     """Save an uploaded file to static/uploads/<subfolder> with a unique name.
 
-    media: "image" (default) or "video"
+    media: "image" (default), "logo" (lossless alpha), "video", or "pdf"
     Returns the relative path (from /static/) to store in the DB, or None.
     """
     if not file_storage or file_storage.filename == "":
@@ -218,6 +230,9 @@ def save_upload(file_storage, subfolder, media="image"):
 
     if media == "video":
         if not allowed_video(file_storage.filename):
+            return None
+    elif media == "pdf":
+        if not allowed_pdf(file_storage.filename):
             return None
     elif not allowed_file(file_storage.filename):
         return None
@@ -228,6 +243,9 @@ def save_upload(file_storage, subfolder, media="image"):
     if subfolder == "content":
         folder = current_app.config["UPLOAD_FOLDER_CONTENT"]
         rel_prefix = "uploads/content/"
+    elif subfolder == "certs":
+        folder = current_app.config["UPLOAD_FOLDER_CERTS"]
+        rel_prefix = "uploads/certs/"
     else:
         folder = current_app.config["UPLOAD_FOLDER_QUOTES"]
         rel_prefix = "uploads/quotes/"
@@ -235,8 +253,12 @@ def save_upload(file_storage, subfolder, media="image"):
     os.makedirs(folder, exist_ok=True)
 
     # Try to optimize if it's an image and PIL is available
-    if media == "image" and PIL_AVAILABLE:
-        optimized_bytes, new_ext = _optimize_image(file_storage, original_ext)
+    if media in ("image", "logo") and PIL_AVAILABLE:
+        optimized_bytes, new_ext = _optimize_image(
+            file_storage,
+            original_ext,
+            preserve_alpha=(media == "logo"),
+        )
         if optimized_bytes is not None and new_ext is not None:
             filename = f"{filename}.{new_ext}"
             filepath = os.path.join(folder, filename)

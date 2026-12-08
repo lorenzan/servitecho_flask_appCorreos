@@ -14,15 +14,21 @@
 
     {% if block.section_key == 'logo' %}
       <div class="form-row">
-        <label for="image">Site logo</label>
+        <label for="image">Site logo (header + footer)</label>
         {% if block.image_path %}
-          <img src="{{ url_for('static', filename=block.image_path) }}" alt="Current logo" style="max-width:200px; max-height:80px; border-radius:8px; margin-bottom:12px; background:var(--offwhite); padding:8px;">
+          <div style="display:flex; gap:16px; align-items:center; flex-wrap:wrap; margin-bottom:12px;">
+            <img src="{{ url_for('static', filename=block.image_path) }}" alt="Current logo" style="width:120px; height:120px; object-fit:contain; border-radius:12px; background:#111; padding:6px; border:1px solid #ddd;">
+            <div>
+              <p class="hint" style="margin:0 0 8px;">Current file:</p>
+              <code style="font-size:.78rem; word-break:break-all;">{{ block.image_path }}</code>
+            </div>
+          </div>
           {% with img_path=block.image_path %}{% include 'admin/_rotate_buttons.html' %}{% endwith %}
         {% else %}
-          <p class="hint" style="margin-top:0;">No logo uploaded yet — the default icon is shown.</p>
+          <p class="hint" style="margin-top:0;">No logo uploaded yet — the default gold square is shown.</p>
         {% endif %}
-        <input type="file" id="image" name="image" accept="image/png, image/jpeg, image/webp">
-        <p class="hint">Recommended: PNG with transparent background, approx. 200x60px.</p>
+        <input type="file" id="image" name="image" accept="image/png, image/jpeg, image/webp, image/gif" required>
+        <p class="hint">Upload a <strong>PNG with transparent background</strong> (best). Transparency is now preserved. After saving, hard-refresh the public site (Ctrl+F5).</p>
       </div>
     {% else %}
       <div class="form-row">

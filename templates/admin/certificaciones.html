@@ -1,0 +1,145 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Certifications | Tecuns Admin{% endblock %}
+{% block page_title %}Certifications & License{% endblock %}
+
+{% block admin_content %}
+<div class="card-panel" style="margin-bottom:24px;">
+  <h2 style="margin:0 0 8px; font-size:1.05rem;">License number</h2>
+  <p class="text-steel" style="margin:0 0 16px; font-size:.9rem;">
+    Shown in the site footer on every page, and on the public certifications page.
+  </p>
+  <form method="POST" action="{{ url_for('admin.certificaciones') }}" class="admin-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="license">
+    <div class="form-row" style="display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr));">
+      <label>
+        <span>Label</span>
+        <input type="text" name="license_label" value="{{ license_block.eyebrow or 'CA License' }}" maxlength="80" placeholder="CA License">
+      </label>
+      <label>
+        <span>License number</span>
+        <input type="text" name="license_number" value="{{ license_block.title or '' }}" maxlength="120" placeholder="e.g. #123456">
+      </label>
+    </div>
+    <label style="display:block; margin-top:14px;">
+      <span>Short note (optional)</span>
+      <input type="text" name="license_note" value="{{ license_block.body or '' }}" maxlength="400" placeholder="Licensed & insured roofing contractor.">
+    </label>
+    <button type="submit" class="btn btn-rust" style="margin-top:16px;">Save license</button>
+  </form>
+</div>
+
+<div class="card-panel" style="margin-bottom:24px;">
+  <h2 style="margin:0 0 8px; font-size:1.05rem;">Upload certification (PDF)</h2>
+  <p class="text-steel" style="margin:0 0 16px; font-size:.9rem;">
+    PDFs appear on the public <a href="{{ url_for('public.certificaciones') }}" target="_blank">/certificaciones</a> page and in the home strip.
+    Use <strong>90° / 270°</strong> for landscape documents in the mosaic.
+  </p>
+  <form method="POST" action="{{ url_for('admin.certificaciones') }}" enctype="multipart/form-data" class="admin-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="add">
+    <label style="display:block; margin-bottom:12px;">
+      <span>Title</span>
+      <input type="text" name="title" required maxlength="200" placeholder="e.g. Manufacturer certification">
+    </label>
+    <label style="display:block; margin-bottom:12px;">
+      <span>Description (optional)</span>
+      <input type="text" name="description" maxlength="400" placeholder="Short note shown under the title">
+    </label>
+    <label style="display:block; margin-bottom:12px;">
+      <span>Preview rotation</span>
+      <select name="rotation">
+        <option value="0">0° — vertical (portrait)</option>
+        <option value="90">90° — horizontal (landscape)</option>
+        <option value="180">180° — upside down</option>
+        <option value="270">270° — horizontal (landscape)</option>
+      </select>
+    </label>
+    <label style="display:block; margin-bottom:12px;">
+      <span>PDF file</span>
+      <input type="file" name="pdf" accept="application/pdf,.pdf" required>
+    </label>
+    <button type="submit" class="btn btn-rust">Upload PDF</button>
+  </form>
+</div>
+
+<div class="card-panel">
+  <h2 style="margin:0 0 16px; font-size:1.05rem;">Uploaded certifications</h2>
+  {% if certifications %}
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Order</th>
+        <th>Title / rotation</th>
+        <th>PDF</th>
+        <th>Status</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in certifications %}
+      <tr>
+        <td>
+          <form class="inline-form" method="POST" action="{{ url_for('admin.certificacion_mover', cert_id=c.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="direction" value="up">
+            <button type="submit" class="btn btn-outline btn-sm" title="Move up">↑</button>
+          </form>
+          <form class="inline-form" method="POST" action="{{ url_for('admin.certificacion_mover', cert_id=c.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="direction" value="down">
+            <button type="submit" class="btn btn-outline btn-sm" title="Move down">↓</button>
+          </form>
+        </td>
+        <td>
+          <form method="POST" action="{{ url_for('admin.certificacion_editar', cert_id=c.id) }}" enctype="multipart/form-data" style="display:grid; gap:8px; min-width:240px;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="text" name="title" value="{{ c.title }}" required maxlength="200">
+            <input type="text" name="description" value="{{ c.description or '' }}" maxlength="400" placeholder="Description">
+            <select name="rotation">
+              <option value="0" {{ 'selected' if c.rotation_deg == 0 else '' }}>0° vertical</option>
+              <option value="90" {{ 'selected' if c.rotation_deg == 90 else '' }}>90° horizontal</option>
+              <option value="180" {{ 'selected' if c.rotation_deg == 180 else '' }}>180°</option>
+              <option value="270" {{ 'selected' if c.rotation_deg == 270 else '' }}>270° horizontal</option>
+            </select>
+            <input type="file" name="pdf" accept="application/pdf,.pdf">
+            <button type="submit" class="btn btn-outline btn-sm">Save</button>
+          </form>
+        </td>
+        <td>
+          <a class="link" href="{{ url_for('static', filename=c.pdf_path) }}" target="_blank" rel="noopener">Open PDF</a>
+          <div class="text-steel" style="font-size:.78rem; margin-top:6px;">{{ c.rotation_deg }}°</div>
+        </td>
+        <td>
+          {% if c.active %}
+          <span class="badge badge-cotizado">Visible</span>
+          {% else %}
+          <span class="badge badge-rechazado">Hidden</span>
+          {% endif %}
+          {% if c.is_landscape %}
+          <div style="margin-top:6px;"><span class="badge badge-cotizado">Landscape</span></div>
+          {% endif %}
+        </td>
+        <td style="white-space:nowrap;">
+          <form class="inline-form" method="POST" action="{{ url_for('admin.certificacion_rotar', cert_id=c.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-outline btn-sm" title="Rotate preview 90°">↻ Rotate</button>
+          </form>
+          <form class="inline-form" method="POST" action="{{ url_for('admin.certificacion_toggle', cert_id=c.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-outline btn-sm">{% if c.active %}Hide{% else %}Show{% endif %}</button>
+          </form>
+          <form class="inline-form" method="POST" action="{{ url_for('admin.certificacion_eliminar', cert_id=c.id) }}" onsubmit="return confirm('Delete this certification?');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="text-steel mb-0">No certifications uploaded yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -249,3 +249,33 @@ class TrustCard(db.Model):
     sort_order = db.Column(db.Integer, default=0)
     active = db.Column(db.Boolean, default=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+
+class Certification(db.Model):
+    """PDF certifications shown on the public certifications page / home strip."""
+    __tablename__ = "certifications"
+
+    ROTATIONS = (0, 90, 180, 270)
+
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(200), nullable=False)
+    description = db.Column(db.String(400))
+    pdf_path = db.Column(db.String(300), nullable=False)
+    rotation = db.Column(db.Integer, default=0)  # 0, 90, 180, 270 — preview container
+    sort_order = db.Column(db.Integer, default=0)
+    active = db.Column(db.Boolean, default=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    @property
+    def rotation_deg(self) -> int:
+        try:
+            deg = int(self.rotation or 0) % 360
+        except (TypeError, ValueError):
+            deg = 0
+        if deg not in self.ROTATIONS:
+            deg = 0
+        return deg
+
+    @property
+    def is_landscape(self) -> bool:
+        return self.rotation_deg in (90, 270)

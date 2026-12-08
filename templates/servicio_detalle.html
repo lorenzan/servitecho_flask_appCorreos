@@ -5,59 +5,60 @@
 {% block content %}
 {% set hero_img = url_for('static', filename=servicio.image_path) if servicio.image_path else 'https://images.unsplash.com/photo-1541888946425-d81bb19240f5?q=80&w=1600&auto=format&fit=crop' %}
 
-<section class="svc-hero {% if servicio.video_path %}svc-hero--video{% endif %}">
+{% set name_parts = servicio.name.split(' ', 1) %}
+<section class="svc-hero svc-hero--cinematic {% if servicio.video_path %}svc-hero--video{% endif %}">
   <div class="svc-hero__media" aria-hidden="true">
     {% if servicio.video_path %}
-    <video
-      class="svc-hero__video"
-      autoplay
-      muted
-      loop
-      playsinline
-      poster="{{ hero_img }}"
-    >
+    <video class="svc-hero__video" autoplay muted loop playsinline poster="{{ hero_img }}">
       <source src="{{ url_for('static', filename=servicio.video_path) }}">
     </video>
     {% else %}
     <img src="{{ hero_img }}" alt="" class="svc-hero__img">
     {% endif %}
-    <div class="svc-hero__shade"></div>
-    <div class="svc-hero__glow"></div>
   </div>
+  <div class="svc-hero__wash" aria-hidden="true"></div>
+  <div class="svc-hero__rays" aria-hidden="true"></div>
 
   <div class="container svc-hero__content">
-    <p class="svc-hero__brand">Tecun's Roofing</p>
-    <div class="eyebrow eyebrow--shine svc-hero__eyebrow">
-      <span class="eyebrow-shine">
-        {% set svc_eyebrow = t('Service') %}
-        {% for char in svc_eyebrow %}
-          {% if char == ' ' %}
-            <span class="eyebrow-shine__letter eyebrow-shine__space" style="--i:{{ loop.index0 }}">&nbsp;</span>
-          {% else %}
-            <span class="eyebrow-shine__letter" style="--i:{{ loop.index0 }}">{{ char }}</span>
-          {% endif %}
-        {% endfor %}
-        <span class="eyebrow-shine__loader" aria-hidden="true"></span>
-      </span>
+    <div class="svc-hero__brand-row">
+      <svg class="svc-hero__brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-8.5z"/>
+        <path fill="none" stroke="currentColor" stroke-width="1.7" d="M9 21v-7h6v7"/>
+      </svg>
+      <div>
+        <p class="svc-hero__brand">Tecun's Roofing</p>
+        <span class="svc-hero__brand-line" aria-hidden="true"></span>
+      </div>
     </div>
-    <h1 class="svc-hero__title">{{ servicio.name }}</h1>
+
+    <h1 class="svc-hero__title">
+      <span class="svc-hero__title-main">{{ name_parts[0] }}</span>
+      {% if name_parts|length > 1 %}
+      <span class="svc-hero__title-accent">{{ name_parts[1] }}</span>
+      {% endif %}
+    </h1>
+
     {% if servicio.short_description %}
     <p class="svc-hero__lead">{{ servicio.short_description }}</p>
     {% endif %}
+
     <div class="svc-hero__actions">
-      <a href="{{ url_for('public.cotizacion') }}" class="btn btn-rust">
-        <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 3h7l5 5v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V9h4.5L14 4.5zM9 12h6v1.5H9V12zm0 3.5h6V17H9v-1.5zm0-7h3V10H9V8.5z"/></svg>
+      <a href="{{ url_for('public.cotizacion') }}" class="svc-btn svc-btn--primary">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 3h7l5 5v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V9h4.5L14 4.5zM9 12h6v1.5H9V12zm0 3.5h6V17H9v-1.5zm0-7h3V10H9V8.5z"/></svg>
         <span>{{ t('Quote this service') }}</span>
+        <svg class="svc-btn__arrow" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.172 12 8.222 7.05l1.414-1.414L16 12l-6.364 6.364-1.414-1.414z"/></svg>
       </a>
-      <a href="#svc-detalle" class="btn btn-outline">
-        <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 4a1 1 0 0 1 1 1v10.59l3.3-3.3a1 1 0 1 1 1.4 1.42l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.42L11 15.59V5a1 1 0 0 1 1-1z"/></svg>
+      <a href="#svc-detalle" class="svc-btn svc-btn--ghost">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.14v14l11-7-11-7z"/></svg>
         <span>{{ t('View details') }}</span>
       </a>
     </div>
   </div>
 
   <a href="#svc-detalle" class="svc-scroll-hint" aria-label="{{ t('Continue viewing') }}">
+    <span class="svc-scroll-hint__line" aria-hidden="true"></span>
     <span class="svc-scroll-hint__label">{{ t('Continue viewing') }}</span>
+    <span class="svc-scroll-hint__line" aria-hidden="true"></span>
     <span class="svc-scroll-hint__chevron" aria-hidden="true">
       <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 16.5a1 1 0 0 1-.7-.3l-5-5a1 1 0 1 1 1.4-1.4L12 14.1l4.3-4.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-.7.3z"/></svg>
     </span>
@@ -100,40 +101,16 @@
       </div>
       {% endif %}
 
-      <a href="{{ url_for('public.cotizacion') }}" class="cta-spotlight cta-spotlight--row" aria-label="{{ t('Request a quote') }}">
-        <div class="cta-spotlight__card">
-          <div class="cta-spotlight__fx" aria-hidden="true">
-            <span class="cta-spotlight__wash"></span>
-            <span class="cta-spotlight__orb cta-spotlight__orb--1"></span>
-            <span class="cta-spotlight__orb cta-spotlight__orb--2"></span>
-            <span class="cta-spotlight__orb cta-spotlight__orb--3"></span>
-            <span class="cta-spotlight__shine"></span>
-          </div>
-          <div class="cta-spotlight__body">
-            <div class="cta-spotlight__icon-wrap">
-              <span class="cta-spotlight__ring cta-spotlight__ring--a"></span>
-              <span class="cta-spotlight__ring cta-spotlight__ring--b"></span>
-              <div class="cta-spotlight__icon">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 3h7l5 5v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V9h4.5L14 4.5zM9 12h6v1.5H9V12zm0 3.5h6V17H9v-1.5zm0-7h3V10H9V8.5z"/></svg>
-              </div>
-            </div>
-            <div class="cta-spotlight__copy">
-              <p class="cta-spotlight__brand">Tecun's Roofing</p>
-              <p class="cta-spotlight__title">{{ t('Request a quote') }}</p>
-              <p class="cta-spotlight__desc">{{ t('No obligation · Quick response · Custom projects') }}</p>
-              <span class="cta-spotlight__line" aria-hidden="true"></span>
-              <div class="cta-spotlight__dots" aria-hidden="true"><span></span><span></span><span></span></div>
-            </div>
-          </div>
-          <span class="cta-spotlight__corner cta-spotlight__corner--tl" aria-hidden="true"></span>
-          <span class="cta-spotlight__corner cta-spotlight__corner--br" aria-hidden="true"></span>
-          <span class="cta-click-hint" aria-hidden="true">
-            <span class="cta-click-hint__ripple"></span>
-            <svg class="cta-click-hint__cursor" viewBox="0 0 32 32" focusable="false">
-              <path fill="#fff" stroke="rgba(18,14,12,.75)" stroke-width="1.2" d="M8.2 3.4c-.5-.2-1 .2-1 .8v18.2c0 .7.9 1 1.4.5l4.2-4.5 2.6 6.2c.2.5.8.7 1.3.5l2.2-.9c.5-.2.7-.8.5-1.3l-2.6-6.1h6.3c.7 0 1-.9.5-1.4L8.2 3.4z"/>
-            </svg>
-          </span>
-        </div>
+      <a href="{{ url_for('public.cotizacion') }}" class="svc-quote-card" aria-label="{{ t('Request a quote') }}">
+        <span class="svc-quote-card__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 3h7l5 5v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V9h4.5L14 4.5zM9 12h6v1.5H9V12zm0 3.5h6V17H9v-1.5zm0-7h3V10H9V8.5z"/></svg>
+        </span>
+        <span class="svc-quote-card__copy">
+          <span class="svc-quote-card__brand">Tecun's Roofing</span>
+          <span class="svc-quote-card__title">{{ t('Request a quote') }}</span>
+          <span class="svc-quote-card__desc">{{ t('No obligation · Quick response · Custom projects') }}</span>
+        </span>
+        <span class="svc-quote-card__dots" aria-hidden="true"><i></i><i></i><i></i></span>
       </a>
     </div>
 
@@ -239,24 +216,29 @@
       <h2>{{ t('You may also like') }}</h2>
       <p class="svc-related__lead">{{ t('Explore other roofing solutions with the same Tecuns quality standard.') }}</p>
     </div>
-    <div class="svc-related__grid">
+    <div class="svc-card-grid">
       {% for o in otros %}
-      <a class="svc-related__card" href="{{ url_for('public.servicio_detalle', slug=o.slug) }}">
-        <div class="svc-related__top">
+      <a class="svc-card" href="{{ url_for('public.servicio_detalle', slug=o.slug) }}">
+        <div class="svc-card__media">
           {% if o.image_path %}
-            <img src="{{ url_for('static', filename=o.image_path) }}" alt="" loading="lazy">
+            <img src="{{ url_for('static', filename=o.image_path) }}" alt="{{ o.name }}" loading="lazy">
           {% else %}
-            <img src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?q=80&w=800&auto=format&fit=crop" alt="" loading="lazy">
+            <img src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?q=80&w=800&auto=format&fit=crop" alt="{{ o.name }}" loading="lazy">
           {% endif %}
         </div>
-        <div class="svc-related__bottom">
-          <div class="svc-related__content">
-            <span class="svc-related__title">{{ o.name }}</span>
-            {% if o.short_description %}
-            <p class="svc-related__txt">{{ o.short_description }}</p>
-            {% endif %}
-            <span class="svc-related__btn">{{ t('View service') }}</span>
+        <div class="svc-card__body">
+          <div class="svc-card__meta">
+            <svg class="svc-card__icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-8.5z"/>
+              <path fill="none" stroke="currentColor" stroke-width="1.6" d="M9 21v-7h6v7"/>
+            </svg>
+            <span class="svc-card__label"><b>{% if loop.index < 10 %}0{% endif %}{{ loop.index }}</b> / {{ t('Services')|upper }}</span>
           </div>
+          <h3 class="svc-card__title">{{ o.name }}</h3>
+          {% if o.short_description %}
+          <p class="svc-card__txt">{{ o.short_description }}</p>
+          {% endif %}
+          <span class="svc-card__cta">{{ t('View service') }} <span aria-hidden="true">→</span></span>
         </div>
       </a>
       {% endfor %}
@@ -265,37 +247,22 @@
 </section>
 {% endif %}
 
-<section class="section--tight section--dark section--cta-final">
-  <div class="container cta-final">
-    <h2>{{ t('Ready to quote this service?') }}</h2>
-    <p class="cta-final__lead">{{ t('Tell us the location, what you need and upload site photos. We will send you a no-obligation quote.') }}</p>
-
-    <a href="{{ url_for('public.cotizacion') }}" class="cta-spotlight" aria-label="{{ t('Request a quote') }}">
-      <div class="cta-spotlight__card">
-        <div class="cta-spotlight__fx" aria-hidden="true">
-          <span class="cta-spotlight__wash"></span>
-          <span class="cta-spotlight__orb cta-spotlight__orb--1"></span>
-          <span class="cta-spotlight__orb cta-spotlight__orb--2"></span>
-          <span class="cta-spotlight__orb cta-spotlight__orb--3"></span>
-          <span class="cta-spotlight__shine"></span>
-        </div>
-        <div class="cta-spotlight__body">
-          <div class="cta-spotlight__icon-wrap">
-            <span class="cta-spotlight__ring cta-spotlight__ring--a"></span>
-            <span class="cta-spotlight__ring cta-spotlight__ring--b"></span>
-            <div class="cta-spotlight__icon">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 3h7l5 5v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V9h4.5L14 4.5zM9 12h6v1.5H9V12zm0 3.5h6V17H9v-1.5zm0-7h3V10H9V8.5z"/></svg>
-            </div>
-          </div>
-          <p class="cta-spotlight__brand">Tecun's Roofing</p>
-          <p class="cta-spotlight__title">{{ t('Request a quote') }}</p>
-          <p class="cta-spotlight__desc">{{ t('No obligation · Quick response · Custom projects') }}</p>
-          <span class="cta-spotlight__line" aria-hidden="true"></span>
-          <div class="cta-spotlight__dots" aria-hidden="true"><span></span><span></span><span></span></div>
-        </div>
-        <span class="cta-spotlight__corner cta-spotlight__corner--tl" aria-hidden="true"></span>
-        <span class="cta-spotlight__corner cta-spotlight__corner--br" aria-hidden="true"></span>
-      </div>
+<section class="svc-quote-band">
+  <div class="container svc-quote-band__inner">
+    <div class="svc-quote-band__intro">
+      <p class="svc-quote-band__eyebrow">{{ t('Ready to quote this service?') }}</p>
+      <h2>{{ t('Tell us the location, what you need and upload site photos. We will send you a no-obligation quote.') }}</h2>
+    </div>
+    <a href="{{ url_for('public.cotizacion') }}" class="svc-quote-tile" aria-label="{{ t('Request a quote') }}">
+      <span class="svc-quote-tile__icon" aria-hidden="true">
+        <span class="svc-quote-tile__ring"></span>
+        <svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 3h7l5 5v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V9h4.5L14 4.5zM9 12h6v1.5H9V12zm0 3.5h6V17H9v-1.5zm0-7h3V10H9V8.5z"/></svg>
+      </span>
+      <span class="svc-quote-tile__brand">Tecun's Roofing</span>
+      <span class="svc-quote-tile__title">{{ t('Request a quote') }}</span>
+      <span class="svc-quote-tile__desc">{{ t('No obligation · Quick response · Custom projects') }}</span>
+      <span class="svc-quote-tile__line" aria-hidden="true"></span>
+      <span class="svc-quote-tile__dots" aria-hidden="true"><i></i><i></i><i></i></span>
     </a>
   </div>
 </section>

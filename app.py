@@ -90,6 +90,8 @@ def create_app():
         site_info = ContentBlock.query.filter_by(section_key="site_info").first()
         site_logo = ContentBlock.query.filter_by(section_key="logo").first()
         site_socials = ContentBlock.query.filter_by(section_key="socials").first()
+        license_block = ContentBlock.query.filter_by(section_key="license").first()
+        license_number = ((license_block.title if license_block else "") or "").strip()
         ads_settings = AdsSettings.query.first()
         wa_explicit = (site_socials.eyebrow if site_socials else "") or ""
         wa_phone = (site_info.eyebrow if site_info else "") or ""
@@ -104,6 +106,7 @@ def create_app():
             "site_info": site_info,
             "site_logo": site_logo,
             "site_socials": site_socials,
+            "license_number": license_number,
             "site_whatsapp_url": site_whatsapp_url,
             "ads_settings": ads_settings,
             "ads_tag": ads_tracking.tag_config(ads_settings),
@@ -135,6 +138,12 @@ def create_app():
         # Migración: reseñas destacadas (carrusel)
         try:
             db.session.execute(db.text("ALTER TABLE reviews ADD COLUMN featured BOOLEAN DEFAULT 0"))
+            db.session.commit()
+        except Exception:
+            pass
+        # Migración: rotación de preview de certificaciones
+        try:
+            db.session.execute(db.text("ALTER TABLE certifications ADD COLUMN rotation INTEGER DEFAULT 0"))
             db.session.commit()
         except Exception:
             pass
@@ -171,6 +180,7 @@ def create_app():
                 "socials": "Social Media (Footer)",
                 "cotizacion": "Quote (Glass Cards)",
                 "resenas": "Reviews (Stacked Cards)",
+                "license": "License Number",
             }
             labels_changed = False
             for key, en_label in _block_labels_en.items():
@@ -266,6 +276,20 @@ def create_app():
                         eyebrow="Reviews",
                         title="Our customers' experience",
                         body="Completed projects, real opinions. Share yours too.",
+                        extra="",
+                        image_path=None,
+                    )
+                )
+                db.session.commit()
+            # License number (footer + certifications page)
+            if not ContentBlock.query.filter_by(section_key="license").first():
+                db.session.add(
+                    ContentBlock(
+                        section_key="license",
+                        label="License Number",
+                        eyebrow="CA License",
+                        title="",  # license number edited from admin Certifications
+                        body="Licensed & insured roofing contractor.",
                         extra="",
                         image_path=None,
                     )

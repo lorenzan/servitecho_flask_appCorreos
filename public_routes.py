@@ -1,11 +1,13 @@
 from types import SimpleNamespace
 
-from flask import Blueprint, current_app, g, render_template, request, redirect, url_for, flash, Response, make_response
+import os
+
+from flask import Blueprint, current_app, g, render_template, request, redirect, url_for, flash, Response, make_response, send_file, abort
 from sqlalchemy import desc
 from sqlalchemy.exc import SQLAlchemyError
 
 from extensions import db
-from models import ContentBlock, Service, Review, Quote, QuoteImage, HeroSlide, AboutSlide, QuoteGlassCard, ReviewStackCard, TrustCard
+from models import ContentBlock, Service, Review, Quote, QuoteImage, HeroSlide, AboutSlide, QuoteGlassCard, ReviewStackCard, TrustCard, Certification
 from utils import save_upload
 from coverage_data import get_coverage_counties, county_silhouettes
 from hero_scenes import get_hero_scenes, hammers_enabled, animation_palette, palette_style
@@ -41,10 +43,13 @@ def index():
     services = Service.query.filter_by(active=True).order_by(Service.order).all()
     reviews = (
         Review.query.filter_by(approved=True)
-        .order_by(desc(Review.created_at))
+        .order_by(desc(Review.featured), desc(Review.created_at))
         .limit(6)
         .all()
     )
+    reviews_avg = None
+    if reviews:
+        reviews_avg = round(sum(r.rating for r in reviews) / len(reviews), 1)
     hero_slides = (
         HeroSlide.query.filter_by(active=True)
         .order_by(HeroSlide.sort_order, HeroSlide.id)
@@ -86,6 +91,13 @@ def index():
         .order_by(TrustCard.sort_order, TrustCard.id)
         .all()
     )
+    certifications = (
+        Certification.query.filter_by(active=True)
+        .order_by(Certification.sort_order, Certification.id)
+        .limit(8)
+        .all()
+    )
+    license_block = ContentBlock.query.filter_by(section_key="license").first()
 
     if getattr(g, "lang", "en") == "es":
         blocks = {k: translations.localize_block(b) for k, b in blocks.items()}
@@ -97,16 +109,57 @@ def index():
         blocks=blocks,
         services=services,
         reviews=reviews,
+        reviews_avg=reviews_avg,
         hero_slides=hero_slides,
         hero_cards=hero_cards,
         about_gallery=about_gallery,
         trust_cards=trust_cards,
+        certifications=certifications,
+        license_block=license_block,
         coverage_counties=get_coverage_counties(),
         county_shapes=county_silhouettes(),
         hero_scenes=get_hero_scenes(),
         hero_hammers=hammers_enabled(),
         hero_palette_style=palette_style(animation_palette()),
     )
+
+
+@public_bp.route("/certificaciones")
+def certificaciones():
+    certifications = (
+        Certification.query.filter_by(active=True)
+        .order_by(Certification.sort_order, Certification.id)
+        .all()
+    )
+    license_block = ContentBlock.query.filter_by(section_key="license").first()
+    return render_template(
+        "certificaciones.html",
+        certifications=certifications,
+        license_block=license_block,
+    )
+
+
+@public_bp.route("/certificaciones/ver/<int:cert_id>")
+def certificacion_ver(cert_id):
+    """Inline PDF for modal preview (no attachment / download filename)."""
+    cert = Certification.query.filter_by(id=cert_id, active=True).first_or_404()
+    rel = (cert.pdf_path or "").replace("\\", "/").lstrip("/")
+    if not rel.startswith("uploads/certs/") or ".." in rel:
+        abort(404)
+    full = os.path.join(current_app.static_folder, rel.replace("/", os.sep))
+    if not os.path.isfile(full):
+        abort(404)
+    resp = send_file(
+        full,
+        mimetype="application/pdf",
+        as_attachment=False,
+        conditional=True,
+        max_age=3600,
+    )
+    resp.headers["Content-Disposition"] = "inline"
+    resp.headers["X-Content-Type-Options"] = "nosniff"
+    resp.headers["Cache-Control"] = "private, max-age=3600"
+    return resp
 
 
 @public_bp.route("/servicios/<slug>")
@@ -410,6 +463,12 @@ def sitemap():
         {
             "loc": base + url_for("public.cobertura"),
             "priority": "0.7",
+            "changefreq": "monthly",
+            "lastmod": None,
+        },
+        {
+            "loc": base + url_for("public.certificaciones"),
+            "priority": "0.6",
             "changefreq": "monthly",
             "lastmod": None,
         },

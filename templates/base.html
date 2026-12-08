@@ -6,8 +6,10 @@
   <title>{% block title %}Tecun's Roofing{% endblock %}</title>
   <meta name="description" content="{% block meta_description %}{{ t("Tecun's Roofing — installation, repair and replacement built to last.") }}{% endblock %}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme-editorial.css') }}">
   {% include '_csrf.html' %}
   {% if ads_tag %}
   <script>
@@ -36,8 +38,9 @@
   {% endif %}
   {% block extra_head %}{% endblock %}
 </head>
-<body>
+<body class="theme-blueprint-demo">
 
+  <div class="topline" aria-hidden="true"></div>
   <div class="site-header" id="siteHeader">
     <div class="topbar">
       <div class="container">
@@ -69,11 +72,12 @@
             </a>
             {% endif %}
             <span class="topbar-item">
-            <svg class="topbar-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 11H7v-2h4V7h2v6z"/></svg>
-            <span>{{ site_info.extra }}</span>
-          </span>
+              <svg class="topbar-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 11H7v-2h4V7h2v6z"/></svg>
+              <span>{{ site_info.extra }}</span>
+            </span>
+          </div>
+          {% endif %}
         </div>
-        {% endif %}
       </div>
     </div>
 
@@ -146,6 +150,11 @@
             href="{{ url_for('public.cobertura') }}"
             {% if ep == 'public.cobertura' %}aria-current="page"{% endif %}
           >{{ t('Coverage') }}</a>
+          <a
+            class="nav-item nav-item--fixed {{ 'is-active' if ep == 'public.certificaciones' else '' }}"
+            href="{{ url_for('public.certificaciones') }}"
+            {% if ep == 'public.certificaciones' %}aria-current="page"{% endif %}
+          >{{ t('Certifications') }}</a>
           <a class="nav-link-mobile-only" href="{{ url_for('public.cotizacion') }}">{{ t('Quote') }}</a>
           <div class="nav-mobile-actions">
             {% if site_whatsapp_url %}
@@ -199,9 +208,9 @@
           <polyline points="0,22 50,1.5 100,22" fill="none" stroke="url(#footerGold)" stroke-width="1.2" stroke-linejoin="round"/>
           <defs>
             <linearGradient id="footerGold" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#AE6A0C"/>
-              <stop offset="50%" stop-color="#F7DD83"/>
-              <stop offset="100%" stop-color="#AE6A0C"/>
+              <stop offset="0%" stop-color="#8A6E32"/>
+              <stop offset="50%" stop-color="#E8D09A"/>
+              <stop offset="100%" stop-color="#8A6E32"/>
             </linearGradient>
           </defs>
         </svg>
@@ -232,6 +241,12 @@
           <div class="footer-col">
             <h4>{{ t('Contact') }}</h4>
             <ul class="footer-contact">
+              {% if license_number %}
+              <li class="footer-license">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-1.1 14.5-3.4-3.4 1.4-1.4 2 2 4.2-4.2 1.4 1.4-5.6 5.6z"/></svg>
+                <a href="{{ url_for('public.certificaciones') }}">{{ t('License') }}: <strong>{{ license_number }}</strong></a>
+              </li>
+              {% endif %}
               {% if site_info %}
               <li>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
@@ -266,6 +281,10 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M15 4.5 9 2.4 3 4.6v17l6-2.2 6 2.1 6-2.2v-17l-6 2.2zM10 4.9l4 1.4v12.8l-4-1.4V4.9zM5 6l3-1.1v12.8L5 18.8V6zm14 12.1-3 1.1V6.4L19 5.3v12.8z"/></svg>
                 <a href="{{ url_for('public.cobertura') }}">{{ t('Coverage counties') }}</a>
               </li>
+              <li>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm1 7V3.5L19.5 9H15z"/></svg>
+                <a href="{{ url_for('public.certificaciones') }}">{{ t('Certifications') }}</a>
+              </li>
             </ul>
           </div>
 
@@ -298,7 +317,12 @@
         </div>
 
         <div class="footer-bottom">
-          <span>© {{ 2026 }} Tecun's Roofing. {{ t('All rights reserved.') }}</span>
+          <span>
+            © {{ 2026 }} Tecun's Roofing. {{ t('All rights reserved.') }}
+            {% if license_number %}
+            <span class="footer-bottom__license"> · {{ t('License') }} {{ license_number }}</span>
+            {% endif %}
+          </span>
           <a href="{{ url_for('admin.login') }}">{{ t('Admin access') }}</a>
         </div>
       </div>
@@ -310,6 +334,9 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.5 3.5A11 11 0 0 0 2.1 17.2L1 23l5.9-1.1A11 11 0 1 0 20.5 3.5zM12 20.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3.5.7.7-3.4-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.7-5.9c-.3-.1-1.5-.8-1.8-.8-.2 0-.4-.1-.6.2s-.7.8-.8 1-.3.2-.6.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.6-1.3.1-.1 0-.3 0-.4s-.6-1.4-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3s-.8.8-.8 1.9.8 2.2.9 2.3a9 9 0 0 0 3.7 3.2c1.4.6 1.7.5 2 .4.3-.1 1.1-.4 1.2-.9.2-.4.2-.8.1-.9-.1 0-.2-.1-.5-.2z"/></svg>
   </a>
   {% endif %}
+
+  {% include "partials/cert_modal.html" %}
+  <script src="{{ url_for('static', filename='js/cert-modal.js') }}" defer></script>
 
 <script>
   const navToggle = document.getElementById('navToggle');

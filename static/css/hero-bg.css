@@ -6,6 +6,9 @@
 @property --p{ syntax:"<number>"; inherits:true; initial-value:.9; }
 
 .hero--animated .container{ grid-template-columns:minmax(0, 640px); }
+.hero--animated.hero--hybrid .container{
+  grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+}
 
 .hb-stage{
   position:absolute; top:0; right:0; bottom:0;
@@ -37,8 +40,13 @@
 .hero--animated::after{
   content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
   background:
-    linear-gradient(90deg, #0b0a08 0%, #0b0a08eb 28%, #0b0a0894 42%, #0b0a0838 56%, transparent 80%),
-    linear-gradient(0deg, #0b0a0888, transparent 28%);
+    linear-gradient(90deg, #071D3A 0%, #071D3Aeb 28%, #071D3A94 42%, #071D3A38 56%, transparent 80%),
+    linear-gradient(0deg, #071D3A88, transparent 28%);
+}
+.hero--animated.hero--hybrid::after{
+  background:
+    linear-gradient(90deg, #071D3A 0%, #071D3Ae6 30%, #071D3A66 48%, transparent 68%),
+    linear-gradient(0deg, #071D3A66, transparent 22%);
 }
 
 /* Blueprint dimensions and callouts around the main house: drawn in at the start of each cycle */
@@ -51,7 +59,11 @@
 
 @media (max-width:700px){
   .hb-stage{ opacity:.75; }
-  .hero--animated::after{ background:linear-gradient(180deg, #0b0a08e0, #0b0a0899 55%, #0b0a08d0); }
+  .hero--animated::after,
+  .hero--animated.hero--hybrid::after{
+    background:linear-gradient(180deg, #071D3Ae0, #071D3A99 55%, #071D3Ad0);
+  }
+  .hero--animated.hero--hybrid .container{ grid-template-columns:1fr; }
   .hb-dims{ display:none; }
 }
 

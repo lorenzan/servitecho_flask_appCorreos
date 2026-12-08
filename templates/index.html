@@ -11,7 +11,7 @@
 
 {% block content %}
 
-<section class="hero hero--blueprint{% if hero_scenes %} hero--animated{% endif %}">
+<section class="hero hero--blueprint{% if hero_scenes %} hero--animated{% endif %}{% if hero_cards %} hero--hybrid{% endif %}">
   {# Decorative layers — do not affect editable admin modules #}
   <div class="hero-bg" aria-hidden="true">
     <div class="hero-bg__base"></div>
@@ -55,30 +55,19 @@
   <div class="container">
     <div class="hero-copy">
       {% set eyebrow_text = blocks.hero.eyebrow if blocks.hero else t('Building trust in every project') %}
-      <div class="eyebrow eyebrow--shine">
-        <span class="eyebrow-shine">
-          {% for char in eyebrow_text %}
-            {% if char == ' ' %}
-              <span class="eyebrow-shine__letter eyebrow-shine__space" style="--i:{{ loop.index0 }}">&nbsp;</span>
-            {% else %}
-              <span class="eyebrow-shine__letter" style="--i:{{ loop.index0 }}">{{ char }}</span>
-            {% endif %}
-          {% endfor %}
-          <span class="eyebrow-shine__loader" aria-hidden="true"></span>
-        </span>
-      </div>
+      <div class="eyebrow">{{ eyebrow_text }}</div>
       <h1>{{ blocks.hero.title if blocks.hero else t("Tecun's Roofing — installation, repair and replacement built to last.") }}</h1>
       <p class="lead">{{ blocks.hero.body if blocks.hero else '' }}</p>
       <div class="hero-actions">
         {% set cta_label = (blocks.hero.extra if blocks.hero and blocks.hero.extra else t('Get your quote'))|replace('→', '')|replace('->', '')|trim %}
         <a href="{{ url_for('public.cotizacion') }}" class="btn btn-rust">
-          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 3h7l5 5v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V9h4.5L14 4.5zM9 12h6v1.5H9V12zm0 3.5h6V17H9v-1.5zm0-7h3V10H9V8.5z"/></svg>
           <span>{{ cta_label }}</span>
+          <span aria-hidden="true">↗</span>
         </a>
-        <a href="#productos" class="btn btn-outline">
-          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 4.5A1.5 1.5 0 0 1 4.5 3h5A1.5 1.5 0 0 1 11 4.5v5A1.5 1.5 0 0 1 9.5 11h-5A1.5 1.5 0 0 1 3 9.5v-5zm10 0A1.5 1.5 0 0 1 14.5 3h5A1.5 1.5 0 0 1 21 4.5v5A1.5 1.5 0 0 1 19.5 11h-5A1.5 1.5 0 0 1 13 9.5v-5zM3 14.5A1.5 1.5 0 0 1 4.5 13h5a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 9.5 21h-5A1.5 1.5 0 0 1 3 19.5v-5zm10 0a1.5 1.5 0 0 1 1.5-1.5h5a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5h-5a1.5 1.5 0 0 1-1.5-1.5v-5z"/></svg>
-          <span>{{ t('View products') }}</span>
-        </a>
+        <a href="#productos" class="btn btn-outline">{{ t('View products') }}</a>
+        {% if site_whatsapp_url %}
+        <a href="{{ site_whatsapp_url }}" class="btn-wa-hero" target="_blank" rel="noopener">{{ t('WhatsApp') }} ↗</a>
+        {% endif %}
       </div>
       {% if coverage_counties %}
       <nav class="hero-coverage" aria-label="{{ t('Coverage counties') }}">
@@ -106,201 +95,247 @@
       </nav>
       {% endif %}
     </div>
-    {% if not hero_scenes %}
-    <div class="hero-figure">
-      {% set fallback_hero_cards = [
-        {'src': 'https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?q=80&w=800&auto=format&fit=crop', 'caption': 'Standing Seam'},
-        {'src': 'https://images.unsplash.com/photo-1621905252507-b35492cc74b4?q=80&w=800&auto=format&fit=crop', 'caption': 'Panel 5G'},
-        {'src': 'https://images.unsplash.com/photo-1541888946425-d81bb19240f5?q=80&w=800&auto=format&fit=crop', 'caption': 'Modules'}
-      ] %}
-      <div class="wrap_card" aria-label="{{ t('Project gallery') }}">
-        {% if hero_cards %}
-          {% for slide in hero_cards %}
-          <div class="card">
-            <div class="content">
-              <img src="{{ url_for('static', filename=slide.image_path) }}" alt="{{ slide.caption or ('Project ' ~ loop.index) }}" {% if not loop.first %}loading="lazy"{% endif %}>
-              {% if slide.caption %}
-              <em class="card-caption">{{ slide.caption }}</em>
+    {% set lead = hero_cards[0] if hero_cards else none %}
+    <div class="hero-visual" aria-label="{{ t('Project gallery') }}">
+      <div class="photo-frame">
+        {% if lead %}
+        <img
+          src="{{ url_for('static', filename=lead.image_path) }}"
+          alt="{{ lead.caption or t('Architectural roofing project') }}"
+          width="1200"
+          height="800"
+        >
+        {% else %}
+        <img
+          src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=85"
+          alt="{{ t('Architectural roofing project') }}"
+          width="1200"
+          height="800"
+        >
+        {% endif %}
+      </div>
+      <div class="hero-coord">
+        <strong>01—25</strong>
+        <small>{{ lead.caption if lead and lead.caption else t('Design · Engineering · Roofing') }}</small>
+      </div>
+      <div class="hero-vertical-label">TECUN'S ROOFING / BUILT TO LAST</div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--certs certs-home" id="certificaciones">
+  <div class="container">
+    <header class="certs-home__intro">
+      <div class="certs-home__eyebrow">
+        <span class="certs-home__rule" aria-hidden="true"></span>
+        {{ t('Our credentials') }}
+      </div>
+      <h2 class="certs-home__title">{{ t('Certifications & Licenses') }}</h2>
+      <p class="certs-home__lead">
+        {{ t('We back every project with contractor licenses and manufacturer certifications for quality, safety, and warranty.') }}
+      </p>
+    </header>
+
+    {% if certifications %}
+    <div class="certs-carousel" data-certs-carousel>
+      <div class="certs-carousel__viewport">
+        <button type="button" class="certs-carousel__nav certs-carousel__nav--prev" data-certs-prev aria-label="{{ t('Previous certification') }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M15.4 7.4 10.8 12l4.6 4.6L14 18l-6-6 6-6z"/></svg>
+        </button>
+
+        <div class="certs-carousel__stage" aria-live="polite">
+          {% for c in certifications %}
+          {% set preview_url = url_for('static', filename=c.pdf_path) %}
+          {% set view_url = url_for('public.certificacion_ver', cert_id=c.id) %}
+          {% set rot = c.rotation_deg %}
+          <article
+            class="certs-carousel__card {{ 'is-landscape' if c.is_landscape else 'is-portrait' }}"
+            data-index="{{ loop.index0 }}"
+            data-cert-open
+            data-cert-src="{{ view_url }}"
+            data-cert-title="{{ c.title }}"
+            data-cert-rotation="{{ rot }}"
+            aria-hidden="{{ 'false' if loop.first else 'true' }}"
+            role="button"
+            tabindex="0"
+          >
+            <div class="certs-carousel__preview cert-rot cert-rot--{{ rot }}" aria-hidden="true">
+              <div class="cert-rot__inner">
+                <iframe
+                  src="{{ preview_url }}#toolbar=0&navpanes=0&scrollbar=0&view=FitH"
+                  title=""
+                  loading="lazy"
+                  tabindex="-1"
+                ></iframe>
+              </div>
+            </div>
+            <div class="certs-carousel__meta">
+              <h3 class="certs-carousel__name">{{ c.title }}</h3>
+              {% if c.description %}
+              <p class="certs-carousel__desc">{{ c.description }}</p>
               {% endif %}
             </div>
-          </div>
+          </article>
           {% endfor %}
-        {% else %}
-          {% for item in fallback_hero_cards %}
-          <div class="card">
-            <div class="content">
-              <img src="{{ item.src }}" alt="{{ item.caption }}" {% if not loop.first %}loading="lazy"{% endif %}>
-              <em class="card-caption">{{ item.caption }}</em>
-            </div>
-          </div>
-          {% endfor %}
-        {% endif %}
-
-        <div class="lines" aria-hidden="true">
-          <div class="line"></div>
-          <div class="line"></div>
         </div>
+
+        <button type="button" class="certs-carousel__nav certs-carousel__nav--next" data-certs-next aria-label="{{ t('Next certification') }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8.6 7.4 13.2 12l-4.6 4.6L10 18l6-6-6-6z"/></svg>
+        </button>
       </div>
+
+      <div class="certs-carousel__dots" role="tablist" aria-label="{{ t('Certifications') }}">
+        {% for c in certifications %}
+        <button
+          type="button"
+          class="certs-carousel__dot {{ 'is-active' if loop.first else '' }}"
+          data-goto="{{ loop.index0 }}"
+          role="tab"
+          aria-selected="{{ 'true' if loop.first else 'false' }}"
+          aria-label="{{ c.title }}"
+        ></button>
+        {% endfor %}
+      </div>
+    </div>
+    {% else %}
+    <div class="certs-home__empty">
+      <p>{{ t('Our certifications are being published. Check back soon, or request documentation with your quote.') }}</p>
+      <a href="{{ url_for('public.certificaciones') }}">{{ t('Open certifications page') }} →</a>
     </div>
     {% endif %}
-  </div>
-</section>
-<div class="corrugated"></div>
-<div class="page-band page-band--dark">
-<section class="section section--dark why-section"
-  {% if blocks.why_us and blocks.why_us.image_path %}
-  style="background-image:linear-gradient(180deg, rgba(23,18,15,0.88) 0%, rgba(23,18,15,0.82) 55%, rgba(23,18,15,0.96) 100%), url('{{ url_for('static', filename=blocks.why_us.image_path) }}'); background-size:cover; background-position:center;"
-  {% endif %}>
-  <div class="container">
-    <div class="why-seal" aria-label="{{ t('Over 5 years of experience') }}">
-      <div class="why-seal__ring">
-        <svg class="why-seal__orbit" viewBox="0 0 120 120" aria-hidden="true">
-          <defs>
-            <path id="whySealPath" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/>
-          </defs>
-          <text class="why-seal__orbit-text">
-            <textPath href="#whySealPath" startOffset="0%" textLength="276" lengthAdjust="spacing">
-              TECUN'S ROOFING · CALIDAD · EXPERIENCIA ·
-            </textPath>
-          </text>
-        </svg>
-        <div class="why-seal__core">
-          <span class="why-seal__years">+5</span>
-          <span class="why-seal__label">
-            <span>{{ t('Years of') }}</span>
-            <span>{{ t('experience') }}</span>
-          </span>
-        </div>
-      </div>
-    </div>
 
-    <div class="section-head center why-section__head">
-      {% set why_eyebrow = blocks.why_us.eyebrow if blocks.why_us else t('Our commitment') %}
-      <div class="eyebrow eyebrow--shine">
-        <span class="eyebrow-shine">
-          {% for char in why_eyebrow %}
-            {% if char == ' ' %}
-              <span class="eyebrow-shine__letter eyebrow-shine__space" style="--i:{{ loop.index0 }}">&nbsp;</span>
-            {% else %}
-              <span class="eyebrow-shine__letter" style="--i:{{ loop.index0 }}">{{ char }}</span>
-            {% endif %}
-          {% endfor %}
-          <span class="eyebrow-shine__loader" aria-hidden="true"></span>
+    <div class="certs-home__bar">
+      {% if license_number %}
+      <div class="certs-home__bar-license">
+        <span class="certs-home__bar-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-1 15.5-3.5-3.5 1.4-1.4 2.1 2.1 4.6-4.6 1.4 1.4-6 6z"/></svg>
         </span>
-      </div>
-      <h2>{{ blocks.why_us.title if blocks.why_us else t('What sets us apart?') }}</h2>
-      <p style="color:var(--silver);">{{ blocks.why_us.body if blocks.why_us else '' }}</p>
-    </div>
-
-    <div class="trust-grid">
-      {% set icon_paths = {
-        'shield': 'M24 4 8 10v12c0 10.5 6.8 20.2 16 22.8C33.2 42.2 40 32.5 40 22V10L24 4zm0 4.2 12 4.5V22c0 8.1-5.1 15.7-12 18-6.9-2.3-12-9.9-12-18V12.7l12-4.5zm-1.5 20.3-5.2-5.2 2.1-2.1 3.1 3.1 7.1-7.1 2.1 2.1-9.2 9.2z',
-        'support': 'M24 6a14 14 0 0 0-14 14v6H8a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h4v-18a10 10 0 1 1 20 0v18h4a4 4 0 0 0 4-4v-4a4 4 0 0 0-4-4h-2v-6A14 14 0 0 0 24 6zm-8 28v2a6 6 0 0 0 6 6h4a6 6 0 0 0 6-6v-2H16z',
-        'install': 'M8 38h32v4H8v-4zm4-6 6-16h4l3 8h2l3-8h4l6 16h-4.2l-1.2-3.2H17.4L16.2 32H12zm7.2-6.8h9.6L26 18.6h-4l-2.8 6.6zM24 6l10 8H14l10-8z',
-        'systems': 'M6 18 24 8l18 10v4L24 12 6 22v-4zm0 8 18-10 18 10v4L24 20 6 30v-4zm0 8 18-10 18 10v4L24 28 6 38v-4z'
-      } %}
-      {% for card in trust_cards %}
-      {% set icon = icon_paths.get(card.icon_key or 'shield', icon_paths.shield) %}
-      <article class="trust-card">
-        <div class="trust-coin" aria-hidden="true">
-          <div class="trust-coin__spin">
-            <div class="trust-coin__face trust-coin__face--front">
-              {% if card.image_path %}
-              <img src="{{ url_for('static', filename=card.image_path) }}" alt="" class="trust-coin__img">
-              {% else %}
-              <svg viewBox="0 0 48 48"><path fill="currentColor" d="{{ icon }}"/></svg>
-              {% endif %}
-            </div>
-            <div class="trust-coin__face trust-coin__face--back">
-              {% if card.image_path %}
-              <img src="{{ url_for('static', filename=card.image_path) }}" alt="" class="trust-coin__img">
-              {% else %}
-              <svg viewBox="0 0 48 48"><path fill="currentColor" d="{{ icon }}"/></svg>
-              {% endif %}
-            </div>
-          </div>
+        <div>
+          <span class="certs-home__bar-label">{{ (license_block.eyebrow if license_block and license_block.eyebrow else t('License')) }}</span>
+          <strong class="certs-home__bar-num">{{ license_number }}</strong>
         </div>
-        <div class="trust-card__num">{{ card.metric }}</div>
-        <h3 class="trust-card__title">{{ card.title }}</h3>
-        {% if card.body %}
-        <p class="trust-card__desc">{{ card.body }}</p>
-        {% endif %}
-      </article>
+      </div>
+      <span class="certs-home__bar-status">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
+        {{ t('Active') }}
+      </span>
       {% else %}
-      {# Fallback if no cards configured yet #}
-      <article class="trust-card">
-        <div class="trust-coin" aria-hidden="true"><div class="trust-coin__spin"><div class="trust-coin__face trust-coin__face--front"><svg viewBox="0 0 48 48"><path fill="currentColor" d="{{ icon_paths.shield }}"/></svg></div><div class="trust-coin__face trust-coin__face--back"><svg viewBox="0 0 48 48"><path fill="currentColor" d="{{ icon_paths.shield }}"/></svg></div></div></div>
-        <div class="trust-card__num">+30</div>
-        <h3 class="trust-card__title">{{ t('Years of Standing Seam warranty') }}</h3>
-        <p class="trust-card__desc">{{ t('Long-lasting protection with certified roof systems and real backing.') }}</p>
-      </article>
-      {% endfor %}
+      <div class="certs-home__bar-license certs-home__bar-license--muted">
+        <span class="certs-home__bar-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+        </span>
+        <div>
+          <span class="certs-home__bar-label">{{ t('License') }}</span>
+          <strong class="certs-home__bar-num">{{ t('On file') }}</strong>
+        </div>
+      </div>
+      {% endif %}
+      <a class="certs-home__bar-cta" href="{{ url_for('public.certificaciones') }}">
+        {{ t('View all certifications') }}
+        <span aria-hidden="true">→</span>
+      </a>
     </div>
   </div>
 </section>
-<section class="section section--from-dark section--products" id="productos">
-  <div class="products-bg" aria-hidden="true">
-    <div class="products-bg__base"></div>
-    <div class="products-bg__panels"></div>
-    <div class="products-bg__seam products-bg__seam--1"></div>
-    <div class="products-bg__seam products-bg__seam--2"></div>
-    <div class="products-bg__seam products-bg__seam--3"></div>
-    <div class="products-bg__roof"></div>
-    <div class="products-bg__shimmer"></div>
-    <div class="products-bg__orb products-bg__orb--1"></div>
-    <div class="products-bg__orb products-bg__orb--2"></div>
+
+<section class="trust-banner" aria-label="{{ t('Why choose us') }}">
+  <div class="trust-banner__media" aria-hidden="true">
+    {% set trust_img = (services[0].image_path if services and services[0].image_path else none) %}
+    {% if trust_img %}
+    <img src="{{ url_for('static', filename=trust_img) }}" alt="">
+    {% else %}
+    <img src="https://images.unsplash.com/photo-1632759145351-1d592919f112?auto=format&fit=crop&w=1200&q=80" alt="">
+    {% endif %}
   </div>
+  <div class="trust-banner__wash" aria-hidden="true"></div>
+  <div class="container trust-banner__inner">
+    <div class="trust-banner__copy">
+      <div class="trust-banner__eyebrow">{{ t('Why choose us') }}</div>
+      <h2 class="trust-banner__title">
+        {{ t('A trusted partner for your') }}
+        <span>{{ t('roofing project') }}</span>
+      </h2>
+      <p class="trust-banner__lead">{{ t('Experience, availability, and quality in every installation.') }}</p>
+    </div>
+    <div class="trust-banner__stats">
+      {% set icon_paths = {
+        'shield': 'M12 2 4 5v6c0 5 3.4 9.4 8 10.7C16.6 20.4 20 16 20 11V5l-8-3zm-1.2 13.3-3.5-3.5 1.4-1.4 2.1 2.1 4.9-4.9 1.4 1.4-6.3 6.3z',
+        'support': 'M12 1a9 9 0 0 0-9 9v2a4 4 0 0 0 4 4h1v-6H6v-1a6 6 0 1 1 12 0v1h-2v6h1a4 4 0 0 0 4-4v-2a9 9 0 0 0-9-9zm-3 18h6v2H9z',
+        'install': 'M12 2 2 7l10 5 10-5-10-5zm0 9L2 6v3l10 5 10-5V6l-10 5zm0 4L2 10v3l10 5 10-5v-3l-10 5z',
+        'systems': 'M4 4h7v7H4V4zm9 0h7v7h-7V4zM4 13h7v7H4v-7zm9 0h7v7h-7v-7z'
+      } %}
+      {% if trust_cards %}
+        {% for card in trust_cards[:4] %}
+        {% set ik = card.icon_key or 'shield' %}
+        <div class="trust-banner__stat">
+          <span class="trust-banner__ico" aria-hidden="true">
+            {% if card.image_path %}
+            <img src="{{ url_for('static', filename=card.image_path) }}" alt="">
+            {% else %}
+            <svg viewBox="0 0 24 24"><path fill="currentColor" d="{{ icon_paths.get(ik, icon_paths.shield) }}"/></svg>
+            {% endif %}
+          </span>
+          <b>{{ card.metric }}</b>
+          <span>{{ card.title }}</span>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="trust-banner__stat">
+          <span class="trust-banner__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="{{ icon_paths.shield }}"/></svg></span>
+          <b>+30</b><span>{{ t('Years of Standing Seam warranty') }}</span>
+        </div>
+        <div class="trust-banner__stat">
+          <span class="trust-banner__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="{{ icon_paths.support }}"/></svg></span>
+          <b>24/7</b><span>{{ t('Customer support') }}</span>
+        </div>
+        <div class="trust-banner__stat">
+          <span class="trust-banner__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="{{ icon_paths.install }}"/></svg></span>
+          <b>100%</b><span>{{ t('Professional installation') }}</span>
+        </div>
+        <div class="trust-banner__stat">
+          <span class="trust-banner__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="{{ icon_paths.systems }}"/></svg></span>
+          <b>3</b><span>{{ t('Construction systems') }}</span>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<div class="page-band page-band--dark">
+<section class="section section--from-dark section--products" id="productos">
   <div class="container">
     <div class="section-head products-head">
-      {% set products_eyebrow = t('Services') %}
-      <div class="eyebrow eyebrow--shine">
-        <span class="eyebrow-shine">
-          {% for char in products_eyebrow %}
-            {% if char == ' ' %}
-              <span class="eyebrow-shine__letter eyebrow-shine__space" style="--i:{{ loop.index0 }}">&nbsp;</span>
-            {% else %}
-              <span class="eyebrow-shine__letter" style="--i:{{ loop.index0 }}">{{ char }}</span>
-            {% endif %}
-          {% endfor %}
-          <span class="eyebrow-shine__loader" aria-hidden="true"></span>
-        </span>
+      <div>
+        <div class="eyebrow">01 / {{ t('Services') }}</div>
+        <h2 class="products-head__title">
+          <span class="products-head__title-fill">{{ t('Roofing Solutions for Every Type of Project') }}</span>
+        </h2>
       </div>
-      <h2 class="products-head__title">
-        <span class="products-head__title-fill">{{ t('Roofing Solutions for Every Type of Project') }}</span>
-        <span class="products-head__title-stroke" aria-hidden="true">{{ t('Roofing Solutions for Every Type of Project') }}</span>
-      </h2>
       <p class="products-head__lead">{{ t('From installation and repairs to complete roof replacements, we provide reliable roofing solutions built to protect your property and last for years.') }}</p>
-      <div class="products-head__rule" aria-hidden="true"></div>
     </div>
-    <div class="product-grid">
-      {% for s in services %}
-      <a class="product-card" href="{{ url_for('public.servicio_detalle', slug=s.slug) }}">
-        <div class="product-card__border">
-          <div class="product-card__bg">
-            <figure class="product-card__media">
-              {% if s.image_path %}
-                <img src="{{ url_for('static', filename=s.image_path) }}" alt="{{ s.name }}" loading="lazy">
-              {% else %}
-                <img src="https://images.unsplash.com/photo-1541888946425-d81bb19240f5?q=80&w=800&auto=format&fit=crop" alt="{{ s.name }}" loading="lazy">
-              {% endif %}
-            </figure>
-
-            <div class="product-card__badge" aria-hidden="true">
-              <span class="product-card__badge-spin"></span>
-              <span class="product-card__badge-core"></span>
-            </div>
-
-            <div class="product-card__mist" aria-hidden="true"><span></span></div>
-
-            <div class="product-card__body">
-              <h3 class="product-card__title">
-                <span class="product-card__title-fill">{{ s.name }}</span>
-                <span class="product-card__title-stroke" aria-hidden="true">{{ s.name }}</span>
-              </h3>
-              <p class="product-card__desc">{{ s.short_description }}</p>
-              <span class="product-card__cta">{{ t('View details') }} →</span>
-            </div>
+    <div class="svc-card-grid home-services">
+      {% for s in services[:3] %}
+      <a class="svc-card" href="{{ url_for('public.servicio_detalle', slug=s.slug) }}">
+        <div class="svc-card__media">
+          {% if s.image_path %}
+            <img src="{{ url_for('static', filename=s.image_path) }}" alt="{{ s.name }}" loading="lazy">
+          {% else %}
+            <img src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?q=80&w=800&auto=format&fit=crop" alt="{{ s.name }}" loading="lazy">
+          {% endif %}
+        </div>
+        <div class="svc-card__body">
+          <div class="svc-card__meta">
+            <svg class="svc-card__icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-8.5z"/>
+              <path fill="none" stroke="currentColor" stroke-width="1.6" d="M9 21v-7h6v7"/>
+            </svg>
+            <span class="svc-card__label"><b>0{{ loop.index }}</b> / {{ t('Services')|upper }}</span>
           </div>
+          <h3 class="svc-card__title">{{ s.name }}</h3>
+          {% if s.short_description %}
+          <p class="svc-card__txt">{{ s.short_description }}</p>
+          {% endif %}
+          <span class="svc-card__cta">{{ t('View service') }} <span aria-hidden="true">→</span></span>
         </div>
       </a>
       {% endfor %}
@@ -309,150 +344,159 @@
 </section>
 
 <section class="section section--about" id="nosotros">
-  <div class="container">
-    {% set fallback_about = [
-      'https://images.unsplash.com/photo-1581094794329-c8112a89af12?q=80&w=600&auto=format&fit=crop',
-      'https://images.unsplash.com/photo-1504307651254-35680f356dfd?q=80&w=600&auto=format&fit=crop',
-      'https://images.unsplash.com/photo-1621905252507-b35492cc74b4?q=80&w=600&auto=format&fit=crop',
-      'https://images.unsplash.com/photo-1503387762-592deb58ef4e?q=80&w=600&auto=format&fit=crop',
-      'https://images.unsplash.com/photo-1581578731548-c64695cc6952?q=80&w=600&auto=format&fit=crop',
-      'https://images.unsplash.com/photo-1416339306562-f3d12fefd36f?q=80&w=600&auto=format&fit=crop'
-    ] %}
-    {% set gold_tones = [
-      '247, 221, 131',
-      '231, 170, 53',
-      '201, 138, 30',
-      '174, 106, 12',
-      '212, 175, 95',
-      '184, 148, 72'
-    ] %}
-
-    <div class="about-intro">
-      <div class="about-intro__copy">
-        {% set about_eyebrow = blocks.about.eyebrow if blocks.about else t('About us') %}
-        <div class="eyebrow">{{ about_eyebrow }}</div>
-        <h2>{{ blocks.about.title if blocks.about else t('We Build Trust') }}</h2>
-        {% if blocks.about %}
-          {% for para in blocks.about.body.split('\n\n') %}
-            <p class="text-steel">{{ para }}</p>
-          {% endfor %}
-        {% endif %}
-      </div>
-      <div class="about-figure">
-        <div class="about-orbit">
-          <div class="about-orbit__glow" aria-hidden="true"></div>
-          <div class="about-orbit__wrapper">
-            {% if about_gallery %}
-            <div class="about-orbit__inner" style="--quantity: {{ about_gallery|length }};">
-              {% for slide in about_gallery %}
-              <div class="about-orbit__card" style="--index: {{ loop.index0 }}; --color-card: {{ gold_tones[loop.index0 % (gold_tones|length)] }};">
-                <div class="about-orbit__img" style="background-image:url('{{ url_for('static', filename=slide.image_path) }}');"></div>
-              </div>
-              {% endfor %}
-            </div>
-            {% else %}
-            <div class="about-orbit__inner" style="--quantity: {{ fallback_about|length }};">
-              {% for src in fallback_about %}
-              <div class="about-orbit__card" style="--index: {{ loop.index0 }}; --color-card: {{ gold_tones[loop.index0 % (gold_tones|length)] }};">
-                <div class="about-orbit__img" style="background-image:url('{{ src }}');"></div>
-              </div>
-              {% endfor %}
-            </div>
-            {% endif %}
-          </div>
-        </div>
-      </div>
+  {% set about_img = (about_gallery[0].image_path if about_gallery and about_gallery[0].image_path else none) %}
+  <div class="about-feature">
+    <div class="about-feature__image">
+      {% if about_img %}
+      <img src="{{ url_for('static', filename=about_img) }}" alt="" loading="lazy">
+      {% elif blocks.about and blocks.about.image_path %}
+      <img src="{{ url_for('static', filename=blocks.about.image_path) }}" alt="" loading="lazy">
+      {% else %}
+      <img src="https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1200&q=85" alt="" loading="lazy">
+      {% endif %}
     </div>
-
-    <div class="about-pillar-grid">
-      <article class="about-pillar">
-        <div class="about-pillar__icon" aria-hidden="true">
-          {% if blocks.mission and blocks.mission.image_path %}
-            <img src="{{ url_for('static', filename=blocks.mission.image_path) }}" alt="" loading="lazy">
-          {% else %}
-            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 4 7v5c0 5.2 3.4 9.9 8 11 4.6-1.1 8-5.8 8-11V7l-8-4Z" stroke="currentColor" stroke-width="1.5"/><path d="m9.2 12.2 1.9 1.9 3.8-3.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          {% endif %}
-        </div>
+    <div class="about-feature__copy">
+      <div class="eyebrow">02 / {{ blocks.about.eyebrow if blocks.about and blocks.about.eyebrow else t('About us') }}</div>
+      <h2>{{ blocks.about.title if blocks.about else t('Building Trust') }}</h2>
+      <p>{{ blocks.about.body if blocks.about else '' }}</p>
+      <a class="btn btn-outline" href="{{ url_for('public.cotizacion') }}">{{ t('Request a quote') }} ↗</a>
+    </div>
+  </div>
+  <div class="container demo-process" id="proceso">
+    <div class="eyebrow">03 / {{ t('Our commitment') }}</div>
+    <h2 class="demo-process__title">{{ blocks.why_us.title if blocks.why_us else t('What sets us apart?') }}</h2>
+    <div class="demo-steps">
+      <article class="demo-step">
+        <b>01 — {{ t('Mission')|upper }}</b>
         <h3>{{ blocks.mission.title if blocks.mission else t('Mission') }}</h3>
         <p>{{ blocks.mission.body if blocks.mission else '' }}</p>
       </article>
-
-      <article class="about-pillar">
-        <div class="about-pillar__icon" aria-hidden="true">
-          {% if blocks.vision and blocks.vision.image_path %}
-            <img src="{{ url_for('static', filename=blocks.vision.image_path) }}" alt="" loading="lazy">
-          {% else %}
-            <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M2.5 12S6.5 5.5 12 5.5 21.5 12 21.5 12 17.5 18.5 12 18.5 2.5 12 2.5 12Z" stroke="currentColor" stroke-width="1.5"/></svg>
-          {% endif %}
-        </div>
+      <article class="demo-step">
+        <b>02 — {{ t('Vision')|upper }}</b>
         <h3>{{ blocks.vision.title if blocks.vision else t('Vision') }}</h3>
         <p>{{ blocks.vision.body if blocks.vision else '' }}</p>
       </article>
-
-      {% if blocks.about and blocks.about.extra %}
-      <article class="about-pillar about-pillar--values">
-        <div class="about-pillar__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5 14.2 9l5.8.5-4.4 3.7 1.4 5.6L12 15.8 7 18.8l1.4-5.6L4 9.5 9.8 9 12 3.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
-        </div>
+      <article class="demo-step">
+        <b>03 — {{ t('Our values')|upper }}</b>
         <h3>{{ t('Our values') }}</h3>
-        <ul class="about-pillar__values">
-          {% for v in blocks.about.extra.split(',') %}
-            {% if v.strip() %}
-            <li>{{ v.strip() }}</li>
-            {% endif %}
-          {% endfor %}
-        </ul>
+        <p>{{ blocks.about.extra if blocks.about and blocks.about.extra else (blocks.why_us.body if blocks.why_us else '') }}</p>
       </article>
-      {% endif %}
     </div>
   </div>
 </section>
 
-<section class="section section--reviews">
+<section class="section section--reviews reviews-showcase">
   <div class="container">
-    <div class="reviews-head">
-      <div>
-        <div class="eyebrow">{{ t('Reviews') }}</div>
-        <h2 class="mb-0">{{ t('What our customers say') }}</h2>
+    <div class="reviews-showcase__head">
+      <div class="reviews-showcase__intro">
+        <div class="eyebrow">{{ t('Client Testimonials') }}</div>
+        {% set title_full = t('What our customers say') %}
+        <h2 class="reviews-showcase__title">
+          {% if 'customers' in title_full %}
+            {{ title_full.split('customers')[0] }}<span class="reviews-showcase__accent">customers</span>{{ title_full.split('customers')[1] }}
+          {% else %}
+            {{ title_full }}
+          {% endif %}
+        </h2>
+        <p class="reviews-showcase__lead">{{ t('Trusted by homeowners and businesses.') }}</p>
       </div>
-      <div class="reviews-head__actions">
-        {% if reviews and reviews|length > 1 %}
-        <div class="reviews-carousel__controls">
-          <button type="button" class="reviews-carousel__btn" data-rev-prev aria-label="{{ t('Previous') }}">
-            <svg viewBox="0 0 24 24"><path fill="currentColor" d="M14.7 6.3a1 1 0 0 1 0 1.4L10.4 12l4.3 4.3a1 1 0 1 1-1.4 1.4l-5-5a1 1 0 0 1 0-1.4l5-5a1 1 0 0 1 1.4 0z"/></svg>
-          </button>
-          <button type="button" class="reviews-carousel__btn" data-rev-next aria-label="{{ t('Next') }}">
-            <svg viewBox="0 0 24 24"><path fill="currentColor" d="M9.3 6.3a1 1 0 0 1 1.4 0l5 5a1 1 0 0 1 0 1.4l-5 5a1 1 0 1 1-1.4-1.4L13.6 12 9.3 7.7a1 1 0 0 1 0-1.4z"/></svg>
-          </button>
+      <div class="reviews-showcase__aside">
+        {% if reviews_avg %}
+        <div class="reviews-showcase__rating">
+          <strong>{{ '%.1f'|format(reviews_avg) }} / 5</strong>
+          <div class="reviews-showcase__rating-meta">
+            <div class="review-card__stars" aria-hidden="true">
+              {% for i in range(1, 6) %}
+              <span class="review-card__star {{ 'is-on' if i <= reviews_avg|round else '' }}">★</span>
+              {% endfor %}
+            </div>
+            <span>{{ t('Average rating') }}</span>
+          </div>
         </div>
         {% endif %}
-        <a href="{{ url_for('public.resenas') }}" class="btn btn-rust reviews-head__cta">
-          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 0 0-9 9c0 1.7.5 3.3 1.3 4.7L3 21l4.5-1.2A9 9 0 1 0 12 3zm-1.2 5.2h2.4v6.1h-2.4V8.2zm0 7.4h2.4V18h-2.4v-2.4z"/></svg>
+        <a href="{{ url_for('public.resenas') }}" class="reviews-showcase__cta">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 0 0-9 9c0 1.7.5 3.3 1.3 4.7L3 21l4.5-1.2A9 9 0 1 0 12 3zm-1.2 5.2h2.4v6.1h-2.4V8.2zm0 7.4h2.4V18h-2.4v-2.4z"/></svg>
           <span>{{ t('View all / leave a review') }}</span>
+          <span aria-hidden="true">→</span>
         </a>
       </div>
     </div>
+
     {% if reviews %}
-    <div class="reviews-carousel" data-rev-carousel>
-      <div class="reviews-carousel__track" data-rev-track>
-        {% for r in reviews %}
-        <article class="review-card reviews-carousel__slide">
+    {% set featured = reviews[0] %}
+    {% set featured_headline = featured.comment.split('.')[0] %}
+    <div class="reviews-showcase__stage">
+      <article class="review-feature">
+        <div class="review-feature__media" aria-hidden="true">
+          {% set feat_img = (services[0].image_path if services and services[0].image_path else none) %}
+          {% if feat_img %}
+          <img src="{{ url_for('static', filename=feat_img) }}" alt="" loading="lazy">
+          {% else %}
+          <img src="https://images.unsplash.com/photo-1632759145351-1d592919f112?auto=format&fit=crop&w=900&q=80" alt="" loading="lazy">
+          {% endif %}
+        </div>
+        <div class="review-feature__body">
+          <div class="review-feature__top">
+            <span class="review-feature__quote" aria-hidden="true">“</span>
+            <div class="review-card__stars" aria-label="{{ featured.rating }} {{ t('stars') }}">
+              {% for i in range(1, 6) %}
+              <span class="review-card__star {{ 'is-on' if i <= featured.rating else '' }}" aria-hidden="true">★</span>
+              {% endfor %}
+            </div>
+          </div>
+          <h3 class="review-feature__headline">{{ featured_headline }}.</h3>
+          <p class="review-feature__text">{{ featured.comment }}</p>
+          <div class="review-feature__footer">
+            <div class="review-card__avatar" aria-hidden="true">{{ featured.name[:1]|upper }}</div>
+            <div class="review-card__meta">
+              <div class="review-card__name">{{ featured.name }}</div>
+              <div class="review-card__role">{{ t('Tecuns Client') }}</div>
+            </div>
+            <span class="review-feature__verified">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.2 16.6 4.9 12.3l1.4-1.4 2.9 2.9 7.1-7.1 1.4 1.4-8.5 8.5z"/></svg>
+              {{ t('Verified') }}
+            </span>
+          </div>
+        </div>
+      </article>
+
+      {% if reviews|length > 1 %}
+      <div class="reviews-showcase__rail">
+        {% for r in reviews[1:3] %}
+        <article class="review-card review-card--compact">
+          <div class="review-card__stars" aria-label="{{ r.rating }} {{ t('stars') }}">
+            {% for i in range(1, 6) %}
+            <span class="review-card__star {{ 'is-on' if i <= r.rating else '' }}" aria-hidden="true">★</span>
+            {% endfor %}
+          </div>
+          <p class="review-card__body">{{ r.comment }}</p>
           <header class="review-card__head">
             <div class="review-card__avatar" aria-hidden="true">{{ r.name[:1]|upper }}</div>
             <div class="review-card__meta">
               <div class="review-card__name">{{ r.name }}</div>
               <div class="review-card__role">{{ t('Tecuns Client') }}</div>
             </div>
-            <div class="review-card__stars" aria-label="{{ r.rating }} {{ t('stars') }}">
-              {% for i in range(1, 6) %}
-                <span class="review-card__star {{ 'is-on' if i <= r.rating else '' }}" aria-hidden="true">★</span>
-              {% endfor %}
-            </div>
           </header>
-          <p class="review-card__body">{{ r.comment }}</p>
         </article>
         {% endfor %}
       </div>
+      {% endif %}
+    </div>
+
+    <div class="reviews-showcase__nav">
+      <div class="reviews-showcase__dots" aria-hidden="true">
+        <span class="reviews-showcase__dot is-on"></span>
+        <span class="reviews-showcase__dot"></span>
+        <span class="reviews-showcase__dot"></span>
+      </div>
+      <a href="{{ url_for('public.resenas') }}" class="reviews-carousel__controls reviews-showcase__more">
+        <span class="reviews-carousel__btn" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path fill="currentColor" d="M14.7 6.3a1 1 0 0 1 0 1.4L10.4 12l4.3 4.3a1 1 0 1 1-1.4 1.4l-5-5a1 1 0 0 1 0-1.4l5-5a1 1 0 0 1 1.4 0z"/></svg>
+        </span>
+        <span class="reviews-carousel__btn" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path fill="currentColor" d="M9.3 6.3a1 1 0 0 1 1.4 0l5 5a1 1 0 0 1 0 1.4l-5 5a1 1 0 1 1-1.4-1.4L13.6 12 9.3 7.7a1 1 0 0 1 0-1.4z"/></svg>
+        </span>
+      </a>
     </div>
     {% else %}
       <p class="text-steel">{{ t('No reviews published yet. Be the first to share your experience!') }}</p>
@@ -460,44 +504,60 @@
   </div>
 </section>
 
-<section class="section--tight section--dark section--cta-final">
-  <div class="container cta-final">
-    <h2>{{ t('Ready to build your next project?') }}</h2>
-    <p class="cta-final__lead">{{ t('Tell us the location, what you need and upload site photos. We will send you a no-obligation quote.') }}</p>
-
-    <a href="{{ url_for('public.cotizacion') }}" class="cta-spotlight" aria-label="{{ t('Request a quote') }}">
-      <div class="cta-spotlight__card">
-        <div class="cta-spotlight__fx" aria-hidden="true">
-          <span class="cta-spotlight__wash"></span>
-          <span class="cta-spotlight__orb cta-spotlight__orb--1"></span>
-          <span class="cta-spotlight__orb cta-spotlight__orb--2"></span>
-          <span class="cta-spotlight__orb cta-spotlight__orb--3"></span>
-          <span class="cta-spotlight__shine"></span>
-        </div>
-
-        <div class="cta-spotlight__body">
-          <div class="cta-spotlight__icon-wrap">
-            <span class="cta-spotlight__ring cta-spotlight__ring--a"></span>
-            <span class="cta-spotlight__ring cta-spotlight__ring--b"></span>
-            <div class="cta-spotlight__icon">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 3h7l5 5v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V9h4.5L14 4.5zM9 12h6v1.5H9V12zm0 3.5h6V17H9v-1.5zm0-7h3V10H9V8.5z"/></svg>
-            </div>
-          </div>
-
-          <p class="cta-spotlight__brand">Tecun's Roofing</p>
-          <p class="cta-spotlight__title">{{ t('Request a quote') }}</p>
-          <p class="cta-spotlight__desc">{{ t('No obligation · Quick response · Custom projects') }}</p>
-
-          <div class="cta-spotlight__line" aria-hidden="true"></div>
-          <div class="cta-spotlight__dots" aria-hidden="true">
-            <span></span><span></span><span></span>
-          </div>
-        </div>
-
-        <span class="cta-spotlight__corner cta-spotlight__corner--tl" aria-hidden="true"></span>
-        <span class="cta-spotlight__corner cta-spotlight__corner--br" aria-hidden="true"></span>
+<section class="cta-banner" id="cotizar">
+  <div class="cta-banner__media" aria-hidden="true">
+    {% set cta_img = (about_gallery[0].image_path if about_gallery and about_gallery[0].image_path else (services[0].image_path if services and services[0].image_path else none)) %}
+    {% if cta_img %}
+    <img src="{{ url_for('static', filename=cta_img) }}" alt="">
+    {% else %}
+    <img src="https://images.unsplash.com/photo-1632759145351-1d592919f112?auto=format&fit=crop&w=1200&q=80" alt="">
+    {% endif %}
+  </div>
+  <div class="cta-banner__wash" aria-hidden="true"></div>
+  <div class="container cta-banner__inner">
+    <div class="cta-banner__copy">
+      <div class="cta-banner__brand">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-8.5z"/>
+          <path fill="none" stroke="currentColor" stroke-width="1.7" d="M9 21v-7h6v7"/>
+        </svg>
+        <span>Tecun's Roofing</span>
       </div>
-    </a>
+      <p class="cta-banner__eyebrow">{{ t('Ready to build your next project?') }}</p>
+      <h2 class="cta-banner__title">
+        {{ t('Tell us the location, what you need and upload') }}
+        <span>{{ t('site photos.') }}</span>
+      </h2>
+      <p class="cta-banner__lead">{{ t('We will send you a no-obligation quote.') }}</p>
+      <ul class="cta-banner__perks">
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 2 4 14h6l-1 8 10-14h-6l1-6z"/></svg>
+          {{ t('Quick response') }}
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.4 9.4 8 10.7C16.6 20.4 20 16 20 11V5l-8-3zm-1.2 13.3-3.5-3.5 1.4-1.4 2.1 2.1 4.9-4.9 1.4 1.4-6.3 6.3z"/></svg>
+          {{ t('No obligation') }}
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1a9 9 0 0 0-9 9v2a4 4 0 0 0 4 4h1v-6H6v-1a6 6 0 1 1 12 0v1h-2v6h1a4 4 0 0 0 4-4v-2a9 9 0 0 0-9-9z"/></svg>
+          {{ t('Personalized support') }}
+        </li>
+      </ul>
+      <div class="cta-banner__actions">
+        <a href="{{ url_for('public.cotizacion') }}" class="cta-banner__btn cta-banner__btn--primary">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 3h7l5 5v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V9h4.5L14 4.5z"/></svg>
+          <span>{{ t('Request a quote') }}</span>
+          <span aria-hidden="true">→</span>
+        </a>
+        {% if site_whatsapp_url %}
+        <a href="{{ site_whatsapp_url }}" class="cta-banner__btn cta-banner__btn--ghost" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.5 3.5A11 11 0 0 0 2.1 17.2L1 23l5.9-1.1A11 11 0 1 0 20.5 3.5zM12 20.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3.5.7.7-3.4-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.7-5.9c-.3-.1-1.5-.8-1.8-.8-.2 0-.4-.1-.6.2s-.7.8-.8 1-.3.2-.6.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.6-1.3.1-.1 0-.3 0-.4s-.6-1.4-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3s-.8.8-.8 1.9.8 2.2.9 2.3a9 9 0 0 0 3.7 3.2c1.4.6 1.7.5 2 .4.3-.1 1.1-.4 1.2-.9.2-.4.2-.8.1-.9-.1 0-.2-.1-.5-.2z"/></svg>
+          <span>{{ t('WhatsApp') }}</span>
+          <span aria-hidden="true">→</span>
+        </a>
+        {% endif %}
+      </div>
+    </div>
   </div>
 </section>
 </div>
@@ -508,7 +568,7 @@
 {% if hero_scenes %}
 <script src="{{ url_for('static', filename='js/hero-bg.js') }}" defer></script>
 {% endif %}
-{% if reviews and reviews|length > 1 %}
-<script src="{{ url_for('static', filename='js/reviews-carousel.js') }}"></script>
+{% if certifications %}
+<script src="{{ url_for('static', filename='js/certs-carousel.js') }}" defer></script>
 {% endif %}
 {% endblock %}
