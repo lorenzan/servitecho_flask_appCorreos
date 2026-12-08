@@ -126,7 +126,7 @@ _STATIC_STRINGS = [
     "Full name", "Phone / WhatsApp", "Product of interest",
     "Select an option", "Other / Not sure",
     "Project location",
-    "Department, municipality, address or reference point",
+    "City, county, address or reference point",
     "Enter the address or use the map below to mark the exact "
     "point — it will autocomplete.",
     "Mark location on map (optional)",
