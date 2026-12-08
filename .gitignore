@@ -1,0 +1,4 @@
+﻿
+# Certification PDFs (upload locally / on server; do not commit)
+static/uploads/certs/*
+!static/uploads/certs/.gitkeep
