@@ -160,13 +160,8 @@
             tabindex="0"
           >
             <div class="certs-carousel__preview cert-rot cert-rot--{{ rot }}" aria-hidden="true">
-              <div class="cert-rot__inner">
-                <iframe
-                  src="{{ preview_url }}#toolbar=0&navpanes=0&scrollbar=0&view=FitH"
-                  title=""
-                  loading="lazy"
-                  tabindex="-1"
-                ></iframe>
+              <div class="cert-rot__inner" data-pdf-src="{{ preview_url }}">
+                <canvas class="cert-preview__canvas" aria-hidden="true"></canvas>
               </div>
             </div>
             <div class="certs-carousel__meta">

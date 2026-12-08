@@ -43,13 +43,8 @@
           data-cert-rotation="{{ rot }}"
         >
           <span class="cert-card__viewer cert-rot cert-rot--{{ rot }}" aria-hidden="true">
-            <span class="cert-rot__inner">
-              <iframe
-                src="{{ preview_url }}#toolbar=0&navpanes=0&view=FitH"
-                title=""
-                loading="lazy"
-                tabindex="-1"
-              ></iframe>
+            <span class="cert-rot__inner" data-pdf-src="{{ preview_url }}">
+              <canvas class="cert-preview__canvas" aria-hidden="true"></canvas>
             </span>
           </span>
           <span class="cert-card__body">
